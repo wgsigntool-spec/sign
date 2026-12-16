@@ -48,7 +48,7 @@ export async function renderLogin(root, done) {
       btn.disabled = false;
     }
   } },
-  icon('pen', 'mark'),
+  h('div', { class: 'mark' }, icon('drop')),
   h('h1', { text: st.configured ? 'כניסה למערכת החתימות' : 'הגדרה ראשונה' }),
   st.configured ? null : h('p', { class: 'muted', text: 'בוחרים סיסמה למסך הניהול. רק מי שיודע אותה יוכל לשלוח מסמכים ולראות אותם.' }),
   ...fields, err, btn);

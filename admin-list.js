@@ -1,9 +1,9 @@
 // List of all envelopes with signing progress.
 import { api } from './api.js';
-import { h, clear, spinner } from './util.js';
+import { h, clear, spinner, avatar } from './util.js';
 import { fmtDateTime } from './format.js';
 import { icon } from './icons.js';
-import { STATUS, pill, onError, onLeave } from './admin-common.js';
+import { STATUS, pill, onError, onLeave, SIGNER_COLORS } from './admin-common.js';
 
 const FILTERS = [['all', 'הכול'], ['pending', 'ממתינים'], ['completed', 'נחתמו'], ['other', 'בוטלו או סורבו']];
 
@@ -13,18 +13,19 @@ export async function renderList(main) {
   try { data = await api('admin.list'); } catch (e) { clear(main); return onError(e); }
   let filter = sessionStorage.getItem('esign.filter') || 'all';
   const listBox = h('div');
-  const tabs = h('div', { class: 'row', role: 'tablist', 'aria-label': 'סינון' });
+  const tabs = h('div', { class: 'seg', role: 'tablist', 'aria-label': 'סינון' });
+  const match = (e, k) => k === 'all' || (k === 'pending' ? ['pending', 'completing'].includes(e.status)
+    : k === 'completed' ? e.status === 'completed' : ['declined', 'cancelled', 'failed'].includes(e.status));
   const draw = () => {
     clear(tabs);
     for (const [k, label] of FILTERS) {
-      tabs.append(h('button', { class: 'btn ' + (k === filter ? '' : 'secondary'), role: 'tab', 'aria-selected': String(k === filter), text: label,
-        onclick: () => { filter = k; sessionStorage.setItem('esign.filter', k); draw(); } }));
+      tabs.append(h('button', { role: 'tab', 'aria-selected': String(k === filter),
+        onclick: () => { filter = k; sessionStorage.setItem('esign.filter', k); draw(); } }, label, h('span', { class: 'n', text: String(data.envelopes.filter((e) => match(e, k)).length) })));
     }
-    const rows = data.envelopes.filter((e) => filter === 'all' || (filter === 'pending' ? ['pending', 'completing'].includes(e.status)
-      : filter === 'completed' ? e.status === 'completed' : ['declined', 'cancelled', 'failed'].includes(e.status)));
+    const rows = data.envelopes.filter((e) => match(e, filter));
     clear(listBox);
     if (!data.envelopes.length) {
-      listBox.append(h('div', { class: 'panel empty stack' }, icon('doc'), h('h2', { text: 'עוד אין מסמכים' }),
+      listBox.append(h('div', { class: 'panel empty stack' }, h('div', { class: 'ico' }, icon('doc')), h('h2', { text: 'עוד אין מסמכים' }),
         h('p', { class: 'muted', text: 'מעלים PDF, מסמנים איפה כל אחד חותם, ושולחים קישור.' }),
         h('a', { class: 'btn', href: '#/new' }, icon('plus'), 'מסמך חדש לחתימה')));
       return;
@@ -38,7 +39,7 @@ export async function renderList(main) {
         h('p', { class: 'small muted', text: `נותרו היום ${data.mailQuota} שליחות מייל (מגבלה של Gmail).` })),
       h('span', { class: 'spacer' }),
       h('a', { class: 'btn', href: '#/new' }, icon('plus'), 'מסמך חדש')),
-    tabs, h('div', { style: { height: '1rem' } }), listBox);
+    tabs, h('div', { style: { height: '1.1rem' } }), listBox);
   draw();
   const t = setInterval(async () => {
     if (document.hidden) return;
@@ -49,13 +50,17 @@ export async function renderList(main) {
 
 function row(e) {
   const signed = e.signers.filter((s) => s.status === 'signed').length;
-  const dots = h('span', { class: 'progress-dots', 'aria-hidden': 'true' }, e.signers.map((s) => h('i', { class: s.status === 'signed' ? 'on' : s.status === 'declined' ? 'no' : '' })));
-  const waiting = e.signers.filter((s) => s.status !== 'signed').map((s) => s.name);
+  const waiting = e.signers.filter((s) => s.status !== 'signed' && s.status !== 'declined').map((s) => s.name);
+  const fill = h('i');
+  fill.style.width = (signed / e.signers.length) * 100 + '%';
   return h('a', { class: 'env-row', href: '#/env/' + e.id },
+    h('span', { class: 'ico' }, icon('doc')),
     h('div', { class: 'stack-sm' },
       h('div', { class: 't', text: e.title }),
-      h('div', { class: 'who' }, dots, h('span', { text: `חתמו ${signed} מתוך ${e.signers.length}` }),
-        e.status === 'pending' && waiting.length ? h('span', { text: '· ממתינים ל: ' + waiting.join(', ') }) : null)),
-    h('span', { class: 'small muted', text: fmtDateTime(e.createdAt) }),
+      h('div', { class: 'who' },
+        h('span', { class: 'avatars' }, e.signers.map((s, i) => avatar(s.name, SIGNER_COLORS[i % 10], { small: true, status: s.status }))),
+        h('span', { text: fmtDateTime(e.createdAt) }),
+        e.status === 'pending' && waiting.length ? h('span', { text: '· ממתינים ל' + waiting.join(', ') }) : null)),
+    h('div', { class: 'prog' }, h('span', { text: `חתמו ${signed} מתוך ${e.signers.length}` }), h('div', { class: 'bar' }, fill)),
     pill(STATUS, e.status));
 }

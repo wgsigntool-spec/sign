@@ -16,7 +16,7 @@ function shell(active) {
   const main = h('main', { class: 'app', id: 'main' });
   clear(root).append(
     h('header', { class: 'app-top' }, h('div', { class: 'in' },
-      h('a', { class: 'brand', href: '#/' }, icon('pen'), 'מערכת חתימות'),
+      h('a', { class: 'brand', href: '#/' }, h('span', { class: 'mark' }, icon('drop')), h('span', { text: 'מערכת חתימות' })),
       h('span', { class: 'spacer' }),
       h('nav', { 'aria-label': 'ראשי' }, link('#/', 'מסמכים', 'list'), link('#/new', 'מסמך חדש', 'new'), link('#/settings', 'הגדרות', 'settings'),
         h('button', { type: 'button', text: 'יציאה', onclick: () => { session.clear(); go('#/login'); } })))),

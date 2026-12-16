@@ -1,8 +1,8 @@
 // Signer page: opened from a personal link (s.html#<token>), works on a phone without any account.
 import { api } from './api.js';
-import { h, $, clear, toast, b64ToBytes, downloadBytes, clientInfo, fetchIp, spinner } from './util.js';
+import { h, $, clear, toast, b64ToBytes, downloadBytes, clientInfo, fetchIp, spinner, avatar } from './util.js';
 import { errorText } from './format.js';
-import { openPdf, layoutPages } from './pdfview.js';
+import { openPdf, layoutPages, renderInto } from './pdfview.js';
 import { ensureFonts, textPng, checkPng, fitPng } from './render-values.js';
 import { promptModal, modal } from './modal.js';
 import { openPad } from './sign-pad.js';
@@ -26,9 +26,26 @@ function brand() {
 }
 
 function message(kind, title, text, extra = []) {
-  const ic = kind === 'ok' ? icon('checkCircle', 'icon') : kind === 'bad' ? icon('xCircle', 'icon') : icon('clock', 'icon');
+  const ic = kind === 'ok' ? icon('checkDraw', 'icon check-anim') : kind === 'bad' ? icon('xCircle', 'icon') : icon('clock', 'icon');
   ic.style.color = kind === 'ok' ? 'var(--ok)' : kind === 'bad' ? 'var(--bad)' : 'var(--ink)';
-  show(h('div', { class: 's-wrap' }, brand(), h('div', { class: 's-center stack' }, ic, h('h1', { text: title }), text ? h('p', { class: 'muted', text }) : null, ...extra)));
+  show(h('div', { class: 's-wrap' }, brand(), h('div', { class: 's-center' }, h('div', { class: 'card stack' }, ic, h('h1', { text: title }), text ? h('p', { class: 'muted', text }) : null, ...extra))));
+}
+
+function waves() {
+  const NS = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(NS, 'svg');
+  svg.setAttribute('class', 'waves');
+  svg.setAttribute('viewBox', '0 0 400 70');
+  svg.setAttribute('preserveAspectRatio', 'none');
+  svg.setAttribute('aria-hidden', 'true');
+  for (const [y, a] of [[30, 9], [44, 7], [57, 5]]) {
+    const p = document.createElementNS(NS, 'path');
+    let d = `M0 ${y}`;
+    for (let x = 0; x <= 400; x += 50) d += ` Q ${x + 25} ${y + (x / 50 % 2 ? a : -a)} ${x + 50} ${y}`;
+    p.setAttribute('d', d);
+    svg.append(p);
+  }
+  return svg;
 }
 
 function showError(e) {
@@ -55,18 +72,31 @@ async function boot() {
 function showIntro() {
   const { envelope: env, signer } = state.d;
   const who = bizName() || 'השולח';
+  const mine = myFields();
+  const thumb = h('canvas', { 'aria-hidden': 'true' });
   show(h('div', { class: 's-wrap' },
     brand(),
-    h('div', { class: 's-hero stack-sm' },
-      h('p', { class: 'ask', text: `${who} מבקש/ת את חתימתך על` }),
-      h('h1', { text: env.title })),
-    h('div', { class: 'stack' },
-      env.message ? h('p', { class: 's-msg', text: env.message }) : null,
-      h('p', { class: 's-for' }, icon('pen'), h('span', { text: `החתימה עבור: ${signer.name}` })),
-      env.signerCount > 1 ? h('p', { class: 'small muted', text: `יש במסמך ${env.signerCount} חותמים. כל אחד חותם בקישור האישי שלו.` }) : null),
-    h('div', { class: 's-actions' },
+    h('section', { class: 's-hero' },
+      h('p', { class: 'ask' }, icon('shield'), `${who} מבקש/ת את חתימתך`),
+      h('h1', { text: env.title }),
+      waves()),
+    h('div', { class: 's-preview' },
+      h('div', { class: 'thumb' }, thumb),
+      h('div', { class: 'facts' },
+        h('span', {}, icon('pages'), h('b', { text: `${env.pages.length} ${env.pages.length === 1 ? 'עמוד' : 'עמודים'}` })),
+        h('span', {}, icon('pen'), `${mine.length} ${mine.length === 1 ? 'שדה' : 'שדות'} למילוי שלך`),
+        h('span', {}, icon('clock'), 'פחות מדקה, בלי הרשמה'))),
+    env.message ? h('div', { class: 's-msg' }, avatar(who, '#14a3b8'), h('p', { class: 'bubble', text: env.message })) : null,
+    h('p', { class: 's-for' }, icon('pen'), h('span', { text: `החתימה עבור ${signer.name}` + (env.signerCount > 1 ? ` · ${env.signerCount} חותמים במסמך, כל אחד בקישור שלו` : '') })),
+    h('div', { class: 's-cta' }, h('div', { class: 'in' },
       h('button', { class: 'btn big wide', onclick: showDoc }, icon('doc'), 'פתיחת המסמך'),
-      h('button', { class: 'linkbtn', text: 'אני לא מעוניין/ת לחתום', onclick: decline }))));
+      h('button', { class: 'linkbtn', text: 'אני לא מעוניין/ת לחתום', onclick: decline })))));
+  getPdf().then((pdf) => renderInto(pdf, 0, thumb, 76)).catch(() => {});
+}
+
+function getPdf() {
+  if (!state.pdfPromise) state.pdfPromise = openPdf(state.pdfBytes);
+  return state.pdfPromise;
 }
 
 // ---------- Document ----------
@@ -78,18 +108,19 @@ const order = (a, b) => a.page - b.page || a.y - b.y || b.x - a.x;
 
 async function showDoc() {
   const env = state.d.envelope;
-  const counter = h('span', { class: 'count' });
+  const counter = h('span', { class: 'count', 'aria-live': 'polite' });
   const mainBtn = h('button', { class: 'btn big', onclick: onMain });
+  const fill = h('i');
   const sheets = h('div', { class: 'sheets', 'aria-label': 'דפי המסמך' });
   show(
-    h('div', { class: 's-doc-top' }, h('div', { class: 'in' }, h('span', { class: 'ttl', text: env.title }), h('button', { class: 'btn ghost', onclick: decline, text: 'סירוב' }))),
+    h('div', { class: 's-doc-top' }, h('div', { class: 'in' }, h('span', { class: 'ttl', text: env.title }), h('button', { class: 'btn ghost', onclick: decline, text: 'סירוב' })), h('div', { class: 'bar', 'aria-hidden': 'true' }, fill)),
     h('div', { class: 's-doc' }, sheets),
     h('div', { class: 's-bar' }, h('div', { class: 'in' }, counter, mainBtn)));
-  state.ui = { counter, mainBtn };
+  state.ui = { counter, mainBtn, fill };
   await ensureFonts();
   for (const f of myFields()) if (f.type === 'date' && !state.values[f.id]) setText(f, state.d.serverDate);
   let pdf;
-  try { pdf = await openPdf(state.pdfBytes); } catch (e) { return message('bad', 'לא הצלחנו להציג את המסמך', 'נסו לפתוח את הקישור שוב, או מדפדפן אחר.'); }
+  try { pdf = await getPdf(); } catch (e) { return message('bad', 'לא הצלחנו להציג את המסמך', 'נסו לפתוח את הקישור שוב, או מדפדפן אחר.'); }
   layoutPages(pdf, env.pages, sheets, (i, s) => {
     const canvas = h('canvas');
     const el = h('div', { class: 'sheet', 'data-page': i, style: { aspectRatio: `${s.w} / ${s.h}`, maxWidth: '820px' } }, canvas, h('span', { class: 'pno', text: `עמוד ${i + 1} מתוך ${env.pages.length}` }));
@@ -170,7 +201,8 @@ function updateBar() {
   if (!state.ui) return;
   const req = required();
   const done = req.filter(isFilled).length;
-  state.ui.counter.textContent = `${done} מתוך ${req.length}`;
+  clear(state.ui.counter).append(h('b', { text: String(done) }), ` מתוך ${req.length}`);
+  state.ui.fill.style.width = (req.length ? (done / req.length) * 100 : 100) + '%';
   const all = done === req.length;
   state.ui.mainBtn.textContent = all ? 'סיום ושליחה' : 'לשדה הבא';
   state.ui.mainBtn.dataset.mode = all ? 'finish' : 'next';

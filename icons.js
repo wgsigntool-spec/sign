@@ -16,6 +16,10 @@ const PATHS = {
   clock: ['M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20z', 'M12 6v6l4 2'],
   arrowDown: ['M12 5v14', 'M19 12l-7 7-7-7'],
   refresh: ['M21 12a9 9 0 1 1-3-6.7L21 8', 'M21 3v5h-5'],
+  drop: ['M12 2.6s-6.6 7.3-6.6 11.8a6.6 6.6 0 0 0 13.2 0C18.6 9.9 12 2.6 12 2.6z', 'M9 14.5a3 3 0 0 0 3 3'],
+  pages: ['M8 2.5h9a2 2 0 0 1 2 2v13', 'M5 6.5h9a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-11a2 2 0 0 1 2-2z'],
+  shield: ['M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z', 'M9 12l2 2 4-4'],
+  checkDraw: ['M21 12a9 9 0 1 1-9-9 9 9 0 0 1 9 9z', 'M7.5 12.5l3 3 6-6.5'],
 };
 export function icon(name, cls) {
   const svg = document.createElementNS(NS, 'svg');

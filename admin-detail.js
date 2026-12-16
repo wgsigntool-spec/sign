@@ -1,6 +1,6 @@
 // One envelope: who signed, links to share, reminders, downloads and history.
 import { api } from './api.js';
-import { h, clear, spinner, toast, copyText, downloadBytes, b64ToBytes } from './util.js';
+import { h, clear, spinner, toast, copyText, downloadBytes, b64ToBytes, avatar } from './util.js';
 import { fmtDateTime, whatsappLink, errorText } from './format.js';
 import { icon } from './icons.js';
 import { confirmModal } from './modal.js';
@@ -110,11 +110,18 @@ function signerCard(env, s, settings, active, act) {
   const mailInfo = s.emailedAt ? `מייל אחרון נשלח ${fmtDateTime(Math.max(s.emailedAt, s.remindedAt || 0))}` + (s.reminderCount ? ` · ${s.reminderCount} תזכורות אוטומטיות` : '') : '';
   const biz = settings.businessName;
   const waText = `שלום ${s.name}, ${biz ? biz + ' מבקש/ת' : 'מבקשים'} את חתימתך על המסמך "${env.title}". לצפייה ולחתימה: ${s.link}`;
+  const sent = !!(s.emailedAt || s.openedAt || s.status !== 'pending');
+  const stepCls = (done, on) => (done ? 'done' : on ? 'on' : '');
+  const track = h('div', { class: 'track', 'aria-label': 'מצב החותם' },
+    h('span', { class: stepCls(sent, false) }, h('i'), s.emailedAt ? 'נשלח במייל' : 'נוצר קישור'), h('b', { class: s.openedAt ? 'on' : '' }),
+    h('span', { class: stepCls(!!s.openedAt, false) }, h('i'), 'נפתח'), h('b', { class: s.status === 'signed' ? 'on' : '' }),
+    h('span', { class: s.status === 'declined' ? 'no on' : stepCls(s.status === 'signed', false) }, h('i'), s.status === 'declined' ? 'סירב/ה' : 'נחתם'));
   return h('div', { class: 'signer-card' },
-    h('span', { class: 'dot', style: { background: s.color, marginTop: '.45rem' } }),
+    avatar(s.name, s.color, { status: s.status }),
     h('div', { class: 'stack-sm' },
       h('div', { class: 'row' }, h('strong', { text: s.name }), pill(SIGNER_STATUS, s.status)),
       h('div', { class: 'meta row' }, ...meta),
+      track,
       h('div', { class: 'meta', text: whenText }),
       mailInfo && open ? h('div', { class: 'meta', text: mailInfo }) : null),
     open ? h('div', { class: 'acts' },

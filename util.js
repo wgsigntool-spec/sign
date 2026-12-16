@@ -20,6 +20,31 @@ export function h(tag, attrs = {}, ...children) {
   return e;
 }
 
+export function initials(name) {
+  const p = String(name || '').trim().split(/\s+/).filter(Boolean);
+  if (!p.length) return '?';
+  const heb = (c) => /[\u0590-\u05FF]/.test(c);
+  const a = p[0][0], b = (p[1] || '')[0];
+  if (b && heb(a) === heb(b)) return (a + b).toUpperCase();
+  return p[0].slice(0, 2).toUpperCase();
+}
+
+// Round avatar with initials; status 'signed' or 'declined' adds a small badge.
+export function avatar(name, color, { small = false, status, label } = {}) {
+  const a = h('span', { class: 'avatar' + (small ? ' sm' : ''), 'aria-hidden': 'true', text: label || initials(name) });
+  a.style.setProperty('--c', color || '#0f62ae');
+  if (status === 'signed' || status === 'declined') {
+    const NS = 'http://www.w3.org/2000/svg';
+    const svg = document.createElementNS(NS, 'svg');
+    svg.setAttribute('viewBox', '0 0 24 24'); svg.setAttribute('fill', 'none'); svg.setAttribute('stroke', 'currentColor'); svg.setAttribute('stroke-linecap', 'round');
+    const path = document.createElementNS(NS, 'path');
+    path.setAttribute('d', status === 'signed' ? 'M5 12.5l4.5 4.5L19 7.5' : 'M7 7l10 10M17 7L7 17');
+    svg.append(path);
+    a.append(h('span', { class: 'badge' + (status === 'declined' ? ' no' : '') }, svg));
+  }
+  return a;
+}
+
 export function clear(el) { while (el.firstChild) el.firstChild.remove(); return el; }
 
 let toastTimer;

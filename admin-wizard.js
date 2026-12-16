@@ -1,6 +1,6 @@
 // New signing request in four steps: document, signers, fields, sending.
 import { api } from './api.js';
-import { h, clear, toast, bytesToB64, spinner } from './util.js';
+import { h, clear, toast, bytesToB64, spinner, avatar } from './util.js';
 import { errorText } from './format.js';
 import { icon } from './icons.js';
 import { confirmModal } from './modal.js';
@@ -95,7 +95,7 @@ export async function renderWizard(main) {
       st.signers.forEach((s, i) => {
         const inp = (key, attrs) => { const el = h('input', attrs); el.value = s[key]; el.addEventListener('input', () => { s[key] = el.value; }); return el; };
         list.append(h('div', { class: 'signer-row' },
-          h('span', { class: 'dot', style: { background: SIGNER_COLORS[i % SIGNER_COLORS.length] } }),
+          avatar('', SIGNER_COLORS[i % SIGNER_COLORS.length], { label: String(i + 1) }),
           h('label', { class: 'field' }, h('span', { text: `חותם/ת ${i + 1}: שם מלא` }), inp('name', { type: 'text', maxlength: 100, autocomplete: 'off' })),
           h('label', { class: 'field em' }, h('span', { text: 'מייל' }), inp('email', { type: 'email', maxlength: 200, class: 'ltr', autocomplete: 'off', placeholder: 'name@example.com' })),
           h('label', { class: 'field ph' }, h('span', { text: 'טלפון (לוואטסאפ)' }), inp('phone', { type: 'tel', maxlength: 20, class: 'ltr', autocomplete: 'off', placeholder: '050-0000000' })),
@@ -161,11 +161,11 @@ export async function renderWizard(main) {
     cc.addEventListener('input', () => { st.ccEmails = cc.value; });
     const withEmail = st.signers.filter((s) => s.email).length;
     const missing = st.signers.filter((_, i) => !st.fields.some((f) => f.signer === i));
-    const summary = h('ul', { class: 'stack-sm', style: { margin: 0, paddingInlineStart: '1.2rem' } },
+    const summary = h('ul', { class: 'stack-sm', style: { margin: 0, padding: 0, listStyle: 'none' } },
       st.signers.map((s, i) => {
         const fs = st.fields.filter((f) => f.signer === i);
         const kinds = [...new Set(fs.map((f) => FIELD_LABEL[f.type]))].join(', ');
-        return h('li', {}, h('span', { class: 'dot', style: { background: SIGNER_COLORS[i % 10], marginInlineEnd: '.4rem' } }), h('strong', { text: s.name }),
+        return h('li', { class: 'row', style: { gap: '.5rem' } }, avatar(s.name, SIGNER_COLORS[i % 10], { small: true }), h('strong', { text: s.name }),
           h('span', { class: 'muted', text: fs.length ? ` · ${fs.length} שדות (${kinds})` : ' · יקבל/תקבל מקום בדף חתימות אוטומטי' }));
       }));
     const btn = h('button', { class: 'btn big', type: 'button' }, icon('pen'), 'שליחה לחתימה');

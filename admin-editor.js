@@ -1,5 +1,5 @@
 // Field editor: place, move and resize fields for each signer on the PDF pages.
-import { h, clear } from './util.js';
+import { h, clear, avatar } from './util.js';
 import { layoutPages } from './pdfview.js';
 import { FIELD_LABEL, SIGNER_COLORS } from './admin-common.js';
 
@@ -34,7 +34,7 @@ export function renderEditor(container, st, { onAddSignaturePage }) {
       const n = st.fields.filter((f) => f.signer === i).length;
       chips.append(h('button', { type: 'button', class: 'chip', 'aria-pressed': String(i === st.currentSigner), style: { color: color(i) },
         onclick: () => { st.currentSigner = i; drawChips(); } },
-      h('span', { class: 'dot', style: { background: color(i) } }), h('span', { class: 'n', text: s.name }), h('span', { class: 'c', text: n ? `${n} שדות` : 'אין שדות' })));
+      avatar(s.name, color(i), { small: true }), h('span', { class: 'n', text: s.name }), h('span', { class: 'c', text: n ? `${n} שדות` : 'אין שדות' })));
     });
   }
   function setPlacing(t) {

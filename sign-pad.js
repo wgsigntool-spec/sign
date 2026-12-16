@@ -94,6 +94,7 @@ export function openPad({ name = '', title = 'החתימה שלך' } = {}) {
     pad = new window.SignaturePad(canvas, { penColor: INK, minWidth: 1.2, maxWidth: 3.4, throttle: 8, minDistance: 2 });
     pad.addEventListener('beginStroke', () => { board.querySelector('.hint').hidden = true; });
     requestAnimationFrame(resize);
+    dlg.addEventListener('animationend', resize, { once: true });
     window.addEventListener('resize', resize);
   });
 }
