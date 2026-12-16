@@ -1,14 +1,14 @@
 // New signing request in four steps: document, signers, fields, sending.
-import { api } from './api.js?v=4c4b4e16';
-import { h, clear, toast, bytesToB64, spinner, avatar } from './util.js?v=4c4b4e16';
-import { errorText } from './format.js?v=4c4b4e16';
-import { icon } from './icons.js?v=4c4b4e16';
-import { confirmModal } from './modal.js?v=4c4b4e16';
-import { openPdf, pageSizes } from './pdfview.js?v=4c4b4e16';
-import { APP_URL } from './config.js?v=4c4b4e16';
-import { SIGNER_COLORS, FIELD_LABEL, onError, go, onLeave, reminderSelect } from './admin-common.js?v=4c4b4e16';
-import { renderEditor, newLid } from './admin-editor.js?v=4c4b4e16';
-import { appendSignaturePages } from './admin-sigpage.js?v=4c4b4e16';
+import { api } from './api.js?v=6e388364';
+import { h, clear, toast, bytesToB64, spinner, avatar } from './util.js?v=6e388364';
+import { errorText } from './format.js?v=6e388364';
+import { icon } from './icons.js?v=6e388364';
+import { confirmModal } from './modal.js?v=6e388364';
+import { openPdf, pageSizes } from './pdfview.js?v=6e388364';
+import { APP_URL } from './config.js?v=6e388364';
+import { SIGNER_COLORS, FIELD_LABEL, onError, go, onLeave, reminderSelect } from './admin-common.js?v=6e388364';
+import { renderEditor, newLid } from './admin-editor.js?v=6e388364';
+import { appendSignaturePages } from './admin-sigpage.js?v=6e388364';
 
 const MAX_BYTES = 15 * 1024 * 1024;
 const STEPS = ['המסמך', 'החותמים', 'מיקום החתימות', 'שליחה'];
@@ -111,7 +111,7 @@ export async function renderWizard(main) {
     clear(body).append(h('div', { class: 'panel stack', style: { maxWidth: '980px' } },
       h('p', { class: 'muted small', text: 'כל חותם יקבל קישור אישי משלו. מי שיש לו מייל יכול לקבל את הקישור ותזכורות אוטומטית; לטלפון שולחים בוואטסאפ בלחיצה.' }),
       list,
-      st.signers.length < 10 ? h('button', { class: 'btn secondary', type: 'button', onclick: () => { st.signers.push({ name: '', email: '', phone: '' }); draw(); } }, icon('plus'), 'הוספת חותם') : null,
+      st.signers.length < 25 ? h('button', { class: 'btn secondary', type: 'button', onclick: () => { st.signers.push({ name: '', email: '', phone: '' }); draw(); } }, icon('plus'), 'הוספת חותם') : null,
       nav(() => { st.step = 0; render(); }, () => {
         for (const s of st.signers) { s.name = s.name.trim(); s.email = s.email.trim(); s.phone = s.phone.trim(); }
         if (st.signers.some((s) => !s.name)) return toast('צריך למלא שם לכל חותם', 'error');
@@ -165,7 +165,7 @@ export async function renderWizard(main) {
       st.signers.map((s, i) => {
         const fs = st.fields.filter((f) => f.signer === i);
         const kinds = [...new Set(fs.map((f) => FIELD_LABEL[f.type]))].join(', ');
-        return h('li', { class: 'row', style: { gap: '.5rem' } }, avatar(s.name, SIGNER_COLORS[i % 10], { small: true }), h('strong', { text: s.name }),
+        return h('li', { class: 'row', style: { gap: '.5rem' } }, avatar(s.name, SIGNER_COLORS[i % SIGNER_COLORS.length], { small: true }), h('strong', { text: s.name }),
           h('span', { class: 'muted', text: fs.length ? ` · ${fs.length} שדות (${kinds})` : ' · יקבל/תקבל מקום בדף חתימות אוטומטי' }));
       }));
     const btn = h('button', { class: 'btn big', type: 'button' }, icon('pen'), 'שליחה לחתימה');

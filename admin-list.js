@@ -1,9 +1,9 @@
 // List of all envelopes with signing progress.
-import { api } from './api.js?v=4c4b4e16';
-import { h, clear, spinner, avatar } from './util.js?v=4c4b4e16';
-import { fmtDateTime } from './format.js?v=4c4b4e16';
-import { icon } from './icons.js?v=4c4b4e16';
-import { STATUS, pill, onError, onLeave, SIGNER_COLORS } from './admin-common.js?v=4c4b4e16';
+import { api } from './api.js?v=6e388364';
+import { h, clear, spinner, avatar } from './util.js?v=6e388364';
+import { fmtDateTime } from './format.js?v=6e388364';
+import { icon } from './icons.js?v=6e388364';
+import { STATUS, pill, onError, onLeave, SIGNER_COLORS } from './admin-common.js?v=6e388364';
 
 const FILTERS = [['all', 'הכול'], ['pending', 'ממתינים'], ['completed', 'נחתמו'], ['other', 'בוטלו או סורבו']];
 
@@ -58,7 +58,7 @@ function row(e) {
     h('div', { class: 'stack-sm' },
       h('div', { class: 't', text: e.title }),
       h('div', { class: 'who' },
-        h('span', { class: 'avatars' }, e.signers.map((s, i) => avatar(s.name, SIGNER_COLORS[i % 10], { small: true, status: s.status }))),
+        h('span', { class: 'avatars' }, e.signers.map((s, i) => avatar(s.name, SIGNER_COLORS[i % SIGNER_COLORS.length], { small: true, status: s.status }))),
         h('span', { text: fmtDateTime(e.createdAt) }),
         e.status === 'pending' && waiting.length ? h('span', { text: '· ממתינים ל' + waiting.join(', ') }) : null)),
     h('div', { class: 'prog' }, h('span', { text: `חתמו ${signed} מתוך ${e.signers.length}` }), h('div', { class: 'bar' }, fill)),

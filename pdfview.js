@@ -1,8 +1,8 @@
 // PDF rendering with pdf.js. Page sizes are in PDF points as displayed (rotation applied).
-import * as pdfjsLib from './pdfjs-pdf.min.js?v=4c4b4e16';
+import * as pdfjsLib from './pdfjs-pdf.min.js?v=6e388364';
 
 const CDN = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@6.5.438/';
-pdfjsLib.GlobalWorkerOptions.workerSrc = new URL('./pdfjs-pdf.worker.min.js?v=4c4b4e16', import.meta.url).href;
+pdfjsLib.GlobalWorkerOptions.workerSrc = new URL('./pdfjs-pdf.worker.min.js?v=6e388364', import.meta.url).href;
 
 export async function openPdf(bytes) {
   return pdfjsLib.getDocument({
