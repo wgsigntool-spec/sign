@@ -1,0 +1,92 @@
+// Business details, where signed documents go, reminder default, notifications, password.
+import { api, session } from './api.js';
+import { h, clear, toast, spinner } from './util.js';
+import { errorText } from './format.js';
+import { APP_URL } from './config.js';
+import { onError, reminderSelect } from './admin-common.js';
+
+function shrinkLogo(file) {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.onload = () => {
+      const k = Math.min(1, 360 / img.width, 140 / img.height);
+      const c = document.createElement('canvas');
+      c.width = Math.max(1, Math.round(img.width * k));
+      c.height = Math.max(1, Math.round(img.height * k));
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(img.src);
+      resolve(c.toDataURL('image/png'));
+    };
+    img.onerror = reject;
+    img.src = URL.createObjectURL(file);
+  });
+}
+
+export async function renderSettings(main) {
+  clear(main).append(spinner());
+  let data;
+  try { data = await api('admin.getSettings'); } catch (e) { clear(main); return onError(e); }
+  const s = data.settings;
+  let logo;
+  const mk = (type, value, attrs = {}) => { const el = h('input', { type, ...attrs }); el.value = value || ''; return el; };
+  const biz = mk('text', s.businessName, { maxlength: 100 });
+  const notify = mk('email', s.notifyEmail, { class: 'ltr', maxlength: 200 });
+  const reply = mk('email', s.replyTo, { class: 'ltr', maxlength: 200, placeholder: 'לא חובה' });
+  const rem = reminderSelect(s.defaultReminderDays ?? 2);
+  const each = h('input', { type: 'checkbox' }); each.checked = !!s.notifyEachSign;
+  const copy = h('input', { type: 'checkbox' }); copy.checked = !!s.copyToSigners;
+  const prev = h('img', { class: 'logo-prev', alt: 'הלוגו הנוכחי', hidden: !data.logo });
+  if (data.logo && /^data:image\/(png|jpeg);base64,/.test(data.logo)) prev.src = data.logo;
+  const logoInput = h('input', { type: 'file', accept: 'image/png,image/jpeg' });
+  logoInput.addEventListener('change', async () => {
+    const f = logoInput.files[0];
+    if (!f) return;
+    try { logo = await shrinkLogo(f); prev.src = logo; prev.hidden = false; } catch { toast('לא הצלחנו לקרוא את התמונה', 'error'); }
+  });
+  const removeLogo = h('button', { class: 'btn ghost', type: 'button', text: 'הסרת הלוגו', onclick: () => { logo = null; prev.hidden = true; } });
+  const saveBtn = h('button', { class: 'btn', type: 'submit', text: 'שמירת ההגדרות' });
+  const form = h('form', { class: 'panel stack', onsubmit: async (e) => {
+    e.preventDefault();
+    saveBtn.disabled = true;
+    try {
+      const payload = { businessName: biz.value, notifyEmail: notify.value, replyTo: reply.value, defaultReminderDays: Number(rem.value), notifyEachSign: each.checked, copyToSigners: copy.checked, appUrl: APP_URL };
+      if (logo !== undefined) payload.logo = logo;
+      await api('admin.saveSettings', payload);
+      logo = undefined;
+      toast('ההגדרות נשמרו', 'ok');
+    } catch (x) { toast(x.code === 'BAD_REQUEST' ? 'אחת מכתובות המייל לא תקינה.' : errorText(x.code), 'error'); }
+    saveBtn.disabled = false;
+  } },
+  h('h2', { text: 'פרטי העסק' }),
+  h('label', { class: 'field' }, h('span', { text: 'שם העסק' }), biz, h('span', { class: 'hint', text: 'מופיע לחותמים ("… מבקש/ת את חתימתך") ובשם השולח של המיילים.' })),
+  h('div', { class: 'field' }, h('span', { text: 'לוגו' }), h('div', { class: 'row' }, prev, logoInput, removeLogo), h('span', { class: 'hint', text: 'PNG או JPG. מוקטן אוטומטית.' })),
+  h('h2', { text: 'מיילים' }),
+  h('label', { class: 'field' }, h('span', { text: 'כתובת לקבלת המסמכים החתומים וההתראות' }), notify),
+  h('label', { class: 'field' }, h('span', { text: 'כתובת לתשובות של החותמים' }), reply, h('span', { class: 'hint', text: 'אם חותם עונה למייל, התשובה תגיע לכתובת הזו.' })),
+  h('p', { class: 'small muted' }, 'המיילים יוצאים מהחשבון ', h('span', { class: 'ltr', text: data.owner }), '.'),
+  h('label', { class: 'field' }, h('span', { text: 'ברירת מחדל לתזכורות אוטומטיות' }), rem),
+  h('label', { class: 'check' }, each, h('span', { text: 'לשלוח לי מייל בכל פעם שמישהו חותם' })),
+  h('label', { class: 'check' }, copy, h('span', { text: 'לשלוח עותק של המסמך החתום לכל חותם שיש לו מייל' })),
+  h('div', {}, saveBtn));
+
+  const cur = h('input', { type: 'password', autocomplete: 'current-password' });
+  const n1 = h('input', { type: 'password', autocomplete: 'new-password', minlength: 8 });
+  const n2 = h('input', { type: 'password', autocomplete: 'new-password', minlength: 8 });
+  const pwForm = h('form', { class: 'panel stack', onsubmit: async (e) => {
+    e.preventDefault();
+    if (n1.value !== n2.value) return toast('שתי הסיסמאות החדשות לא זהות', 'error');
+    try {
+      const r = await api('admin.changePassword', { current: cur.value, next: n1.value });
+      session.set(r.session);
+      cur.value = n1.value = n2.value = '';
+      toast('הסיסמה הוחלפה. מכשירים אחרים יצטרכו להתחבר מחדש.', 'ok');
+    } catch (x) { toast(x.code === 'UNAUTHORIZED' ? 'הסיסמה הנוכחית שגויה.' : x.code === 'BAD_REQUEST' ? 'הסיסמה החדשה צריכה להיות באורך 8 תווים לפחות.' : errorText(x.code), 'error'); }
+  } },
+  h('h2', { text: 'החלפת סיסמה' }),
+  h('label', { class: 'field' }, h('span', { text: 'הסיסמה הנוכחית' }), cur),
+  h('label', { class: 'field' }, h('span', { text: 'סיסמה חדשה' }), n1),
+  h('label', { class: 'field' }, h('span', { text: 'הסיסמה החדשה שוב' }), n2),
+  h('div', {}, h('button', { class: 'btn secondary', type: 'submit', text: 'החלפת סיסמה' })));
+
+  clear(main).append(h('div', { class: 'page-head' }, h('h1', { text: 'הגדרות' })), h('div', { class: 'stack', style: { maxWidth: '720px' } }, form, pwForm));
+}
