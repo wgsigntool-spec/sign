@@ -1,13 +1,13 @@
 // Signer page: opened from a personal link (s.html#<token>), works on a phone without any account.
-import { api } from './api.js';
-import { h, $, clear, toast, b64ToBytes, downloadBytes, clientInfo, fetchIp, spinner, avatar } from './util.js';
-import { errorText } from './format.js';
-import { openPdf, layoutPages, renderInto } from './pdfview.js';
-import { ensureFonts, textPng, checkPng, fitPng } from './render-values.js';
-import { promptModal, modal } from './modal.js';
-import { openPad } from './sign-pad.js';
-import { icon } from './icons.js';
-import { isValidIsraeliId } from './format.js';
+import { api } from './api.js?v=4c4b4e16';
+import { h, $, clear, toast, b64ToBytes, downloadBytes, clientInfo, fetchIp, spinner, avatar } from './util.js?v=4c4b4e16';
+import { errorText } from './format.js?v=4c4b4e16';
+import { openPdf, layoutPages, renderInto } from './pdfview.js?v=4c4b4e16';
+import { ensureFonts, textPng, checkPng, fitPng } from './render-values.js?v=4c4b4e16';
+import { promptModal, modal } from './modal.js?v=4c4b4e16';
+import { openPad } from './sign-pad.js?v=4c4b4e16';
+import { icon } from './icons.js?v=4c4b4e16';
+import { isValidIsraeliId } from './format.js?v=4c4b4e16';
 
 const root = $('#app');
 const token = decodeURIComponent(location.hash.slice(1)).trim();

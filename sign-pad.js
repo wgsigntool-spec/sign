@@ -1,6 +1,6 @@
 // Full-screen signature pad: draw with a finger or type the name. Resolves to a canvas with the ink, or null.
-import { h } from './util.js';
-import { INK } from './render-values.js';
+import { h } from './util.js?v=4c4b4e16';
+import { INK } from './render-values.js?v=4c4b4e16';
 
 function typedCanvas(text) {
   const c = document.createElement('canvas');

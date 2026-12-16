@@ -1,5 +1,5 @@
 // Promise-based dialogs built on <dialog>.
-import { h } from './util.js';
+import { h } from './util.js?v=4c4b4e16';
 
 export function modal({ title, body = [], actions = [], className = '' }) {
   return new Promise((resolve) => {

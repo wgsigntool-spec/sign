@@ -1,9 +1,9 @@
 // List of all envelopes with signing progress.
-import { api } from './api.js';
-import { h, clear, spinner, avatar } from './util.js';
-import { fmtDateTime } from './format.js';
-import { icon } from './icons.js';
-import { STATUS, pill, onError, onLeave, SIGNER_COLORS } from './admin-common.js';
+import { api } from './api.js?v=4c4b4e16';
+import { h, clear, spinner, avatar } from './util.js?v=4c4b4e16';
+import { fmtDateTime } from './format.js?v=4c4b4e16';
+import { icon } from './icons.js?v=4c4b4e16';
+import { STATUS, pill, onError, onLeave, SIGNER_COLORS } from './admin-common.js?v=4c4b4e16';
 
 const FILTERS = [['all', 'הכול'], ['pending', 'ממתינים'], ['completed', 'נחתמו'], ['other', 'בוטלו או סורבו']];
 

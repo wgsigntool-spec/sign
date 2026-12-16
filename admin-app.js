@@ -1,13 +1,13 @@
 // Admin single-page app: hash routes #/, #/new, #/env/<id>, #/settings.
-import { api, session } from './api.js';
-import { h, clear, $ } from './util.js';
-import { icon } from './icons.js';
-import { renderLogin } from './admin-login.js';
-import { renderList } from './admin-list.js';
-import { renderWizard } from './admin-wizard.js';
-import { renderDetail } from './admin-detail.js';
-import { renderSettings } from './admin-settings.js';
-import { go, leave } from './admin-common.js';
+import { api, session } from './api.js?v=4c4b4e16';
+import { h, clear, $ } from './util.js?v=4c4b4e16';
+import { icon } from './icons.js?v=4c4b4e16';
+import { renderLogin } from './admin-login.js?v=4c4b4e16';
+import { renderList } from './admin-list.js?v=4c4b4e16';
+import { renderWizard } from './admin-wizard.js?v=4c4b4e16';
+import { renderDetail } from './admin-detail.js?v=4c4b4e16';
+import { renderSettings } from './admin-settings.js?v=4c4b4e16';
+import { go, leave } from './admin-common.js?v=4c4b4e16';
 
 const root = $('#app');
 

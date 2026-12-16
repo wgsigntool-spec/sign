@@ -1,14 +1,14 @@
 // New signing request in four steps: document, signers, fields, sending.
-import { api } from './api.js';
-import { h, clear, toast, bytesToB64, spinner, avatar } from './util.js';
-import { errorText } from './format.js';
-import { icon } from './icons.js';
-import { confirmModal } from './modal.js';
-import { openPdf, pageSizes } from './pdfview.js';
-import { APP_URL } from './config.js';
-import { SIGNER_COLORS, FIELD_LABEL, onError, go, onLeave, reminderSelect } from './admin-common.js';
-import { renderEditor, newLid } from './admin-editor.js';
-import { appendSignaturePages } from './admin-sigpage.js';
+import { api } from './api.js?v=4c4b4e16';
+import { h, clear, toast, bytesToB64, spinner, avatar } from './util.js?v=4c4b4e16';
+import { errorText } from './format.js?v=4c4b4e16';
+import { icon } from './icons.js?v=4c4b4e16';
+import { confirmModal } from './modal.js?v=4c4b4e16';
+import { openPdf, pageSizes } from './pdfview.js?v=4c4b4e16';
+import { APP_URL } from './config.js?v=4c4b4e16';
+import { SIGNER_COLORS, FIELD_LABEL, onError, go, onLeave, reminderSelect } from './admin-common.js?v=4c4b4e16';
+import { renderEditor, newLid } from './admin-editor.js?v=4c4b4e16';
+import { appendSignaturePages } from './admin-sigpage.js?v=4c4b4e16';
 
 const MAX_BYTES = 15 * 1024 * 1024;
 const STEPS = ['המסמך', 'החותמים', 'מיקום החתימות', 'שליחה'];

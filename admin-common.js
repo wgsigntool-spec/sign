@@ -1,7 +1,7 @@
 // Shared pieces of the admin app: navigation, error handling, status labels.
-import { session } from './api.js';
-import { h, toast } from './util.js';
-import { errorText } from './format.js';
+import { session } from './api.js?v=4c4b4e16';
+import { h, toast } from './util.js?v=4c4b4e16';
+import { errorText } from './format.js?v=4c4b4e16';
 
 export const STATUS = {
   pending: ['ממתין לחתימות', 'warn'], completing: ['מכין את הקובץ החתום', ''], completed: ['נחתם', 'ok'],

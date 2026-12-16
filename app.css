@@ -1,12 +1,12 @@
 /* Ink, paper and sign-here flags. One accent (the yellow flag) marks what the signer must do. */
-@font-face { font-family: Heebo; font-weight: 400; font-display: swap; src: url(./heebo-hebrew-400-normal.woff2) format('woff2'); unicode-range: U+0590-05FF, U+200C-2010, U+20AA, U+25CC, U+FB1D-FB4F; }
-@font-face { font-family: Heebo; font-weight: 400; font-display: swap; src: url(./heebo-latin-400-normal.woff2) format('woff2'); unicode-range: U+0000-00FF, U+2000-206F, U+20AC, U+2122, U+2190-2199; }
-@font-face { font-family: Heebo; font-weight: 500; font-display: swap; src: url(./heebo-hebrew-500-normal.woff2) format('woff2'); unicode-range: U+0590-05FF, U+200C-2010, U+20AA, U+25CC, U+FB1D-FB4F; }
-@font-face { font-family: Heebo; font-weight: 500; font-display: swap; src: url(./heebo-latin-500-normal.woff2) format('woff2'); unicode-range: U+0000-00FF, U+2000-206F, U+20AC, U+2122, U+2190-2199; }
-@font-face { font-family: Heebo; font-weight: 700; font-display: swap; src: url(./heebo-hebrew-700-normal.woff2) format('woff2'); unicode-range: U+0590-05FF, U+200C-2010, U+20AA, U+25CC, U+FB1D-FB4F; }
-@font-face { font-family: Heebo; font-weight: 700; font-display: swap; src: url(./heebo-latin-700-normal.woff2) format('woff2'); unicode-range: U+0000-00FF, U+2000-206F, U+20AC, U+2122, U+2190-2199; }
-@font-face { font-family: 'Amatic SC'; font-weight: 700; font-display: swap; src: url(./amatic-sc-hebrew-700-normal.woff2) format('woff2'); unicode-range: U+0590-05FF, U+200C-2010, U+20AA, U+25CC, U+FB1D-FB4F; }
-@font-face { font-family: 'Amatic SC'; font-weight: 700; font-display: swap; src: url(./amatic-sc-latin-700-normal.woff2) format('woff2'); unicode-range: U+0000-00FF, U+2000-206F; }
+@font-face { font-family: Heebo; font-weight: 400; font-display: swap; src: url(./heebo-hebrew-400-normal.woff2?v=4c4b4e16) format('woff2'); unicode-range: U+0590-05FF, U+200C-2010, U+20AA, U+25CC, U+FB1D-FB4F; }
+@font-face { font-family: Heebo; font-weight: 400; font-display: swap; src: url(./heebo-latin-400-normal.woff2?v=4c4b4e16) format('woff2'); unicode-range: U+0000-00FF, U+2000-206F, U+20AC, U+2122, U+2190-2199; }
+@font-face { font-family: Heebo; font-weight: 500; font-display: swap; src: url(./heebo-hebrew-500-normal.woff2?v=4c4b4e16) format('woff2'); unicode-range: U+0590-05FF, U+200C-2010, U+20AA, U+25CC, U+FB1D-FB4F; }
+@font-face { font-family: Heebo; font-weight: 500; font-display: swap; src: url(./heebo-latin-500-normal.woff2?v=4c4b4e16) format('woff2'); unicode-range: U+0000-00FF, U+2000-206F, U+20AC, U+2122, U+2190-2199; }
+@font-face { font-family: Heebo; font-weight: 700; font-display: swap; src: url(./heebo-hebrew-700-normal.woff2?v=4c4b4e16) format('woff2'); unicode-range: U+0590-05FF, U+200C-2010, U+20AA, U+25CC, U+FB1D-FB4F; }
+@font-face { font-family: Heebo; font-weight: 700; font-display: swap; src: url(./heebo-latin-700-normal.woff2?v=4c4b4e16) format('woff2'); unicode-range: U+0000-00FF, U+2000-206F, U+20AC, U+2122, U+2190-2199; }
+@font-face { font-family: 'Amatic SC'; font-weight: 700; font-display: swap; src: url(./amatic-sc-hebrew-700-normal.woff2?v=4c4b4e16) format('woff2'); unicode-range: U+0590-05FF, U+200C-2010, U+20AA, U+25CC, U+FB1D-FB4F; }
+@font-face { font-family: 'Amatic SC'; font-weight: 700; font-display: swap; src: url(./amatic-sc-latin-700-normal.woff2?v=4c4b4e16) format('woff2'); unicode-range: U+0000-00FF, U+2000-206F; }
 
 :root {
   --deep: #0b2b45; --ink: #0f62ae; --ink-hover: #0c5394; --ink-soft: #e6f0fa; --aqua: #14a3b8; --aqua-soft: #e3f6f8;
