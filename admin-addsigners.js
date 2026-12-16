@@ -1,13 +1,13 @@
 // Add signers to a request that is already in its round: who joins, then (optionally) where they sign.
-import { api } from './api.js?v=db1bbd0a';
-import { h, clear, toast, spinner, avatar, b64ToBytes } from './util.js?v=db1bbd0a';
-import { icon } from './icons.js?v=db1bbd0a';
-import { openPdf, pageSizes } from './pdfview.js?v=db1bbd0a';
-import { APP_URL } from './config.js?v=db1bbd0a';
-import { SIGNER_COLORS, onError, go, onLeave } from './admin-common.js?v=db1bbd0a';
-import { renderEditor } from './admin-editor.js?v=db1bbd0a';
-import { contactNameField } from './admin-contactfield.js?v=db1bbd0a';
-import { normName } from './admin-detect.js?v=db1bbd0a';
+import { api } from './api.js?v=c608926b';
+import { h, clear, toast, spinner, avatar, b64ToBytes } from './util.js?v=c608926b';
+import { icon } from './icons.js?v=c608926b';
+import { openPdf, pageSizes } from './pdfview.js?v=c608926b';
+import { APP_URL } from './config.js?v=c608926b';
+import { SIGNER_COLORS, onError, go, onLeave } from './admin-common.js?v=c608926b';
+import { renderEditor } from './admin-editor.js?v=c608926b';
+import { contactNameField } from './admin-contactfield.js?v=c608926b';
+import { normName } from './admin-detect.js?v=c608926b';
 
 const MAX_SIGNERS = 25;
 const isEmail = (s) => /^[^\s@,;]+@[^\s@,;]+\.[^\s@,;]+$/.test(s);

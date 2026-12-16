@@ -1,9 +1,9 @@
 // Business details, where signed documents go, reminder default, notifications, password.
-import { api, session } from './api.js?v=db1bbd0a';
-import { h, clear, toast, spinner } from './util.js?v=db1bbd0a';
-import { errorText } from './format.js?v=db1bbd0a';
-import { APP_URL } from './config.js?v=db1bbd0a';
-import { onError, reminderSelect } from './admin-common.js?v=db1bbd0a';
+import { api, session } from './api.js?v=c608926b';
+import { h, clear, toast, spinner } from './util.js?v=c608926b';
+import { errorText } from './format.js?v=c608926b';
+import { APP_URL } from './config.js?v=c608926b';
+import { onError, reminderSelect } from './admin-common.js?v=c608926b';
 
 function shrinkLogo(file) {
   return new Promise((resolve, reject) => {

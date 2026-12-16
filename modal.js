@@ -1,5 +1,5 @@
 // Promise-based dialogs built on <dialog>.
-import { h } from './util.js?v=db1bbd0a';
+import { h } from './util.js?v=c608926b';
 
 export function modal({ title, body = [], actions = [], className = '' }) {
   return new Promise((resolve) => {
@@ -27,7 +27,8 @@ export function modal({ title, body = [], actions = [], className = '' }) {
     document.body.append(dlg);
     dlg.showModal();
     const first = dlg.querySelector('input,textarea');
-    if (first) setTimeout(() => first.focus(), 30);
+    // Focus the first field unless the person has already moved into another one.
+    if (first) setTimeout(() => { const a = document.activeElement; if (!a || a === dlg || !dlg.contains(a) || a.tagName === 'BUTTON') first.focus(); }, 30);
   });
 }
 

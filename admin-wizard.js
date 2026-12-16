@@ -1,18 +1,19 @@
 // New signing request in four steps: document, signers, fields, sending.
 // Signers have a stable local key and a role: regular, also (regular + final release signature) or only (final only).
 // Fields point at a person by key + fin (final signature or not); the editor gets a flat "people" list and indexes.
-import { api } from './api.js?v=db1bbd0a';
-import { h, clear, toast, bytesToB64, spinner, avatar } from './util.js?v=db1bbd0a';
-import { errorText } from './format.js?v=db1bbd0a';
-import { icon } from './icons.js?v=db1bbd0a';
-import { promptModal, modal } from './modal.js?v=db1bbd0a';
-import { openPdf, pageSizes } from './pdfview.js?v=db1bbd0a';
-import { APP_URL } from './config.js?v=db1bbd0a';
-import { SIGNER_COLORS, FIELD_LABEL, onError, go, onLeave, reminderSelect } from './admin-common.js?v=db1bbd0a';
-import { renderEditor, newLid } from './admin-editor.js?v=db1bbd0a';
-import { appendSignaturePages } from './admin-sigpage.js?v=db1bbd0a';
-import { detectSignatureBoxes, normName } from './admin-detect.js?v=db1bbd0a';
-import { contactNameField } from './admin-contactfield.js?v=db1bbd0a';
+import { api } from './api.js?v=c608926b';
+import { h, clear, toast, bytesToB64, spinner, avatar } from './util.js?v=c608926b';
+import { errorText } from './format.js?v=c608926b';
+import { icon } from './icons.js?v=c608926b';
+import { promptModal, modal } from './modal.js?v=c608926b';
+import { openPdf, pageSizes } from './pdfview.js?v=c608926b';
+import { APP_URL } from './config.js?v=c608926b';
+import { SIGNER_COLORS, FIELD_LABEL, onError, go, onLeave, reminderSelect } from './admin-common.js?v=c608926b';
+import { renderEditor, newLid } from './admin-editor.js?v=c608926b';
+import { appendSignaturePages } from './admin-sigpage.js?v=c608926b';
+import { detectSignatureBoxes, normName } from './admin-detect.js?v=c608926b';
+import { contactNameField } from './admin-contactfield.js?v=c608926b';
+import { labelFields } from './admin-labels.js?v=c608926b';
 
 const MAX_BYTES = 15 * 1024 * 1024;
 const MAX_PEOPLE = 25;
@@ -32,7 +33,7 @@ export async function renderWizard(main) {
     dir = b;
   } catch (e) { return onError(e); }
   const st = {
-    step: 0, file: null, bytes: null, pdf: null, pages: [], title: '', message: '', category: '',
+    step: 0, file: null, bytes: null, pdf: null, pages: [], title: '', message: '', category: '', project: '',
     signers: [person()], fields: [], currentSigner: 0,
     sendEmails: true, reminderDays: settings.defaultReminderDays ?? 2, ccEmails: '',
     groupId: null, templateApplied: false, placement: 'free',
@@ -90,10 +91,7 @@ export async function renderWizard(main) {
     const title = h('input', { type: 'text', maxlength: 200, required: true });
     title.value = st.title;
     title.addEventListener('input', () => { st.title = title.value; });
-    const cat = h('input', { type: 'text', maxlength: 60, list: 'cat-list', placeholder: 'למשל: הפעלת מערכות' });
-    cat.value = st.category;
-    cat.addEventListener('input', () => { st.category = cat.value; });
-    const catList = h('datalist', { id: 'cat-list' }, dir.categories.map((c) => h('option', { value: c })));
+    const labels = labelFields(st, dir);
     const msg = h('textarea', { maxlength: 2000, placeholder: 'למשל: שלום, מצורף ההסכם לחתימה. תודה!' });
     msg.value = st.message;
     msg.addEventListener('input', () => { st.message = msg.value; });
@@ -125,7 +123,7 @@ export async function renderWizard(main) {
     clear(body).append(h('div', { class: 'panel stack', style: { maxWidth: '720px' } },
       drop, input, info,
       h('label', { class: 'field' }, h('span', { text: 'שם המסמך' }), title, h('span', { class: 'hint', text: 'כך יופיע לחותמים ובמיילים.' })),
-      h('label', { class: 'field' }, h('span', { text: 'נושא (לסינון ברשימה, לא חובה)' }), cat, catList),
+      h('div', { class: 'grid-2' }, labels.project, labels.category),
       h('label', { class: 'field' }, h('span', { text: 'הודעה לחותמים (לא חובה)' }), msg),
       nav(null, () => {
         if (!st.bytes) return toast('צריך לבחור קובץ PDF', 'error');
@@ -383,7 +381,7 @@ export async function renderWizard(main) {
           signers: payloadSigners,
           fields: st.fields.map(({ key, fin, type, page, x, y, w, h: hh, required }) => ({ signer: list.findIndex((p) => p.key === key && p.fin === !!fin), type, page, x, y, w, h: hh, required })),
           sendEmails: st.sendEmails, reminderDays: st.reminderDays, ccEmails: ccList, appUrl: APP_URL, copyToSigners: toSigners.checked,
-          category: st.category.trim(), freePlacement: st.placement === 'free',
+          category: st.category.trim(), project: st.project.trim(), freePlacement: st.placement === 'free',
         });
         const failed = r.envelope.signers.filter((x) => x.emailError);
         if (failed.length) toast(failed.some((x) => x.emailError === 'QUOTA') ? errorText('QUOTA') : 'חלק מהמיילים לא נשלחו. אפשר לשלוח שוב ממסך המסמך.', 'error');

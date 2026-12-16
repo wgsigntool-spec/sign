@@ -1,15 +1,15 @@
 // Admin single-page app: hash routes #/, #/new, #/env/<id>, #/env/<id>/add, #/contacts, #/settings.
-import { api, session } from './api.js?v=db1bbd0a';
-import { h, clear, $ } from './util.js?v=db1bbd0a';
-import { icon } from './icons.js?v=db1bbd0a';
-import { renderLogin } from './admin-login.js?v=db1bbd0a';
-import { renderList } from './admin-list.js?v=db1bbd0a';
-import { renderWizard } from './admin-wizard.js?v=db1bbd0a';
-import { renderDetail } from './admin-detail.js?v=db1bbd0a';
-import { renderAddSigners } from './admin-addsigners.js?v=db1bbd0a';
-import { renderSettings } from './admin-settings.js?v=db1bbd0a';
-import { renderContacts } from './admin-contacts.js?v=db1bbd0a';
-import { go, leave } from './admin-common.js?v=db1bbd0a';
+import { api, session } from './api.js?v=c608926b';
+import { h, clear, $ } from './util.js?v=c608926b';
+import { icon } from './icons.js?v=c608926b';
+import { renderLogin } from './admin-login.js?v=c608926b';
+import { renderList } from './admin-list.js?v=c608926b';
+import { renderWizard } from './admin-wizard.js?v=c608926b';
+import { renderDetail } from './admin-detail.js?v=c608926b';
+import { renderAddSigners } from './admin-addsigners.js?v=c608926b';
+import { renderSettings } from './admin-settings.js?v=c608926b';
+import { renderContacts } from './admin-contacts.js?v=c608926b';
+import { go, leave } from './admin-common.js?v=c608926b';
 
 const root = $('#app');
 

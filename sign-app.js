@@ -1,13 +1,13 @@
 // Signer page: opened from a personal link (s.html#<token>), works on a phone without any account.
-import { api } from './api.js?v=db1bbd0a';
-import { h, $, clear, toast, b64ToBytes, downloadBytes, clientInfo, fetchIp, spinner, avatar } from './util.js?v=db1bbd0a';
-import { errorText } from './format.js?v=db1bbd0a';
-import { openPdf, layoutPages, renderInto } from './pdfview.js?v=db1bbd0a';
-import { ensureFonts, textPng, checkPng, fitPng, scalePng } from './render-values.js?v=db1bbd0a';
-import { promptModal, modal } from './modal.js?v=db1bbd0a';
-import { openInPlace } from './sign-inplace.js?v=db1bbd0a';
-import { icon } from './icons.js?v=db1bbd0a';
-import { isValidIsraeliId } from './format.js?v=db1bbd0a';
+import { api } from './api.js?v=c608926b';
+import { h, $, clear, toast, b64ToBytes, downloadBytes, clientInfo, fetchIp, spinner, avatar } from './util.js?v=c608926b';
+import { errorText } from './format.js?v=c608926b';
+import { openPdf, layoutPages, renderInto } from './pdfview.js?v=c608926b';
+import { ensureFonts, textPng, checkPng, fitPng, scalePng } from './render-values.js?v=c608926b';
+import { promptModal, modal } from './modal.js?v=c608926b';
+import { openInPlace } from './sign-inplace.js?v=c608926b';
+import { icon } from './icons.js?v=c608926b';
+import { isValidIsraeliId } from './format.js?v=c608926b';
 
 const root = $('#app');
 const token = decodeURIComponent(location.hash.slice(1)).trim();

@@ -1,13 +1,14 @@
 // One envelope: who signed, links to share, reminders, downloads and history.
-import { api } from './api.js?v=db1bbd0a';
-import { h, clear, spinner, toast, copyText, downloadBytes, b64ToBytes, avatar } from './util.js?v=db1bbd0a';
-import { fmtDateTime, whatsappLink, errorText } from './format.js?v=db1bbd0a';
-import { icon } from './icons.js?v=db1bbd0a';
-import { confirmModal, promptModal, modal } from './modal.js?v=db1bbd0a';
-import { contactNameField } from './admin-contactfield.js?v=db1bbd0a';
-import { normName } from './admin-detect.js?v=db1bbd0a';
-import { APP_URL } from './config.js?v=db1bbd0a';
-import { STATUS, SIGNER_STATUS, pill, onError, go, onLeave, reminderSelect } from './admin-common.js?v=db1bbd0a';
+import { api } from './api.js?v=c608926b';
+import { h, clear, spinner, toast, copyText, downloadBytes, b64ToBytes, avatar } from './util.js?v=c608926b';
+import { fmtDateTime, whatsappLink, errorText } from './format.js?v=c608926b';
+import { icon } from './icons.js?v=c608926b';
+import { confirmModal, promptModal, modal } from './modal.js?v=c608926b';
+import { contactNameField } from './admin-contactfield.js?v=c608926b';
+import { labelFields } from './admin-labels.js?v=c608926b';
+import { normName } from './admin-detect.js?v=c608926b';
+import { APP_URL } from './config.js?v=c608926b';
+import { STATUS, SIGNER_STATUS, pill, onError, go, onLeave, reminderSelect } from './admin-common.js?v=c608926b';
 
 const EVENT = {
   created: 'הבקשה נוצרה', emailed: 'נשלח מייל אל', opened: 'נפתח על ידי', signed: 'חתם/ה:', declined: 'סירב/ה:', all_signed: 'כל הצדדים חתמו',
@@ -52,10 +53,9 @@ function paint(main, env, settings, fresh, reload) {
       h('div', { class: 'row' }, h('h1', { text: env.title }), pill(STATUS, env.status)),
       h('div', { class: 'row', style: { gap: '.5rem' } },
         h('p', { class: 'small muted', text: `נשלח ב-${fmtDateTime(env.createdAt)} · ${env.pageCount} עמודים` + (env.completedAt ? ` · נחתם ב-${fmtDateTime(env.completedAt)}` : '') }),
-        h('button', { class: 'chip-tag as-btn', type: 'button', title: 'שינוי נושא', onclick: async () => {
-          const v = await promptModal({ title: 'נושא המסמך', label: 'הנושא (לסינון ברשימה)', value: env.category || '', maxlength: 60, okLabel: 'שמירה' });
-          if (v != null) act(() => api('admin.setCategory', { id: env.id, category: v }), 'הנושא נשמר');
-        } }, icon('tag'), env.category || 'הוספת נושא'))),
+        h('button', { class: 'labels-btn', type: 'button', title: 'שינוי פרויקט ותת-נושא', 'aria-label': 'שינוי פרויקט ותת-נושא', onclick: () => editLabels(env, act) },
+          h('span', { class: 'chip-tag as-btn prj' }, icon('folder'), env.project || 'הוספת פרויקט'),
+          h('span', { class: 'chip-tag as-btn' }, icon('tag'), env.category || 'הוספת תת-נושא')))),
     h('span', { class: 'spacer' }),
     h('div', { class: 'row' },
       env.hasFinal ? h('button', { class: 'btn', onclick: () => download('final') }, icon('download'), 'הורדת המסמך החתום') : null,
@@ -150,6 +150,16 @@ function recipientsPanel(env, settings, act) {
     rows,
     h('div', { class: 'row', style: { gap: '.5rem' } }, extra, addBtn),
     h('div', {}, save));
+}
+
+async function editLabels(env, act) {
+  let dir = { projects: [], categories: [], topics: [] };
+  try { dir = await api('admin.directory'); } catch {}
+  const st = { project: env.project || '', category: env.category || '' };
+  const f = labelFields(st, dir);
+  const ok = await modal({ title: 'פרויקט ותת-נושא', body: [f.project, f.category],
+    actions: [{ label: 'שמירה', submit: true, result: true }, { label: 'ביטול', kind: 'secondary', result: false }] });
+  if (ok) act(() => api('admin.setCategory', { id: env.id, project: st.project.trim(), category: st.category.trim() }), 'הפרויקט ותת-הנושא נשמרו');
 }
 
 async function replaceSigner(env, s, act) {

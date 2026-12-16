@@ -1,6 +1,6 @@
 // Name input that suggests saved contacts; picking one fills the person's email and phone.
-import { h, clear, avatar } from './util.js?v=db1bbd0a';
-import { normName } from './admin-detect.js?v=db1bbd0a';
+import { h, clear, avatar } from './util.js?v=c608926b';
+import { normName } from './admin-detect.js?v=c608926b';
 
 export function contactNameField({ person, label, contacts, isTaken = () => false, onPick, onInput }) {
   const input = h('input', { type: 'text', maxlength: 100, autocomplete: 'off', role: 'combobox', 'aria-autocomplete': 'list' });

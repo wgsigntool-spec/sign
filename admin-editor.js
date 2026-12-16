@@ -1,7 +1,7 @@
 // Field editor: place, move and resize fields for each signer on the PDF pages.
-import { h, clear, avatar } from './util.js?v=db1bbd0a';
-import { layoutPages } from './pdfview.js?v=db1bbd0a';
-import { FIELD_LABEL, SIGNER_COLORS } from './admin-common.js?v=db1bbd0a';
+import { h, clear, avatar } from './util.js?v=c608926b';
+import { layoutPages } from './pdfview.js?v=c608926b';
+import { FIELD_LABEL, SIGNER_COLORS } from './admin-common.js?v=c608926b';
 
 const DEFAULT_PT = { signature: [170, 52], name: [150, 22], date: [95, 22], idnum: [110, 22], text: [160, 22], checkbox: [16, 16] };
 const OPTIONAL_TYPES = ['name', 'idnum', 'text', 'checkbox'];

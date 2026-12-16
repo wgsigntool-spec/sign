@@ -1,11 +1,11 @@
-// All requests: search, filter by status and topic, quick actions per row (remind, cancel, delete).
-import { api } from './api.js?v=db1bbd0a';
-import { h, clear, spinner, avatar, toast } from './util.js?v=db1bbd0a';
-import { fmtDateTime, errorText } from './format.js?v=db1bbd0a';
-import { icon } from './icons.js?v=db1bbd0a';
-import { confirmModal } from './modal.js?v=db1bbd0a';
-import { APP_URL } from './config.js?v=db1bbd0a';
-import { STATUS, pill, onError, onLeave, SIGNER_COLORS } from './admin-common.js?v=db1bbd0a';
+// All requests: search, filter by project, sub-topic and status, quick actions per row (remind, cancel, delete).
+import { api } from './api.js?v=c608926b';
+import { h, clear, spinner, avatar, toast } from './util.js?v=c608926b';
+import { fmtDateTime, errorText } from './format.js?v=c608926b';
+import { icon } from './icons.js?v=c608926b';
+import { confirmModal } from './modal.js?v=c608926b';
+import { APP_URL } from './config.js?v=c608926b';
+import { STATUS, pill, onError, onLeave, SIGNER_COLORS } from './admin-common.js?v=c608926b';
 
 const FILTERS = [['all', 'הכול'], ['pending', 'ממתינים'], ['completed', 'נחתמו'], ['other', 'בוטלו או סורבו']];
 const STATUS_MATCH = {
@@ -21,13 +21,22 @@ export async function renderList(main) {
   let data;
   try { data = await api('admin.list'); } catch (e) { clear(main); return onError(e); }
   let filter = memo('esign.filter') || 'all';
+  let project = memo('esign.project') || '';
   let topic = memo('esign.topic') || '';
   let query = '';
+  const NONE = '__none__';
   const listBox = h('div');
   const tabs = h('div', { class: 'seg', role: 'tablist', 'aria-label': 'סינון לפי מצב' });
-  const topicSel = h('select', { class: 'input topic-select', 'aria-label': 'סינון לפי נושא' });
-  const search = h('input', { class: 'input', type: 'search', placeholder: 'חיפוש לפי שם מסמך או חותם', 'aria-label': 'חיפוש' });
+  const projectSel = h('select', { class: 'input filter-select', 'aria-label': 'סינון לפי פרויקט' });
+  const topicSel = h('select', { class: 'input filter-select', 'aria-label': 'סינון לפי תת-נושא' });
+  const search = h('input', { class: 'input', type: 'search', placeholder: 'חיפוש לפי שם מסמך, פרויקט או חותם', 'aria-label': 'חיפוש' });
+  const clearBtn = h('button', { class: 'btn ghost sm clear-filters', type: 'button', hidden: true, onclick: () => {
+    project = ''; topic = ''; query = ''; filter = 'all'; search.value = '';
+    memo('esign.project', ''); memo('esign.topic', ''); memo('esign.filter', 'all');
+    draw();
+  } }, 'ניקוי סינון');
   search.addEventListener('input', () => { query = search.value.trim().toLowerCase(); draw(); });
+  projectSel.addEventListener('change', () => { project = projectSel.value; topic = ''; memo('esign.project', project); memo('esign.topic', ''); draw(); });
   topicSel.addEventListener('change', () => { topic = topicSel.value; memo('esign.topic', topic); draw(); });
 
   const reload = async () => { try { data = await api('admin.list'); draw(); } catch (e) { onError(e); } };
@@ -62,7 +71,9 @@ export async function renderList(main) {
       h('a', { class: 'cover', href: '#/env/' + e.id, 'aria-label': e.title }),
       h('span', { class: 'ico' }, icon('doc')),
       h('div', { class: 'stack-sm main' },
-        h('div', { class: 'row', style: { gap: '.5rem' } }, h('span', { class: 't', text: e.title }), e.category ? h('span', { class: 'chip-tag' }, icon('tag'), e.category) : null),
+        h('div', { class: 'row', style: { gap: '.4rem' } }, h('span', { class: 't', text: e.title }),
+          e.project ? h('span', { class: 'chip-tag prj' }, icon('folder'), e.project) : null,
+          e.category ? h('span', { class: 'chip-tag' }, icon('tag'), e.category) : null),
         h('div', { class: 'who' },
           h('span', { class: 'avatars' }, e.signers.slice(0, 8).map((s, i) => avatar(s.name, SIGNER_COLORS[i % SIGNER_COLORS.length], { small: true, status: s.status })),
             e.signers.length > 8 ? h('span', { class: 'avatar sm more', text: '+' + (e.signers.length - 8) }) : null),
@@ -74,16 +85,31 @@ export async function renderList(main) {
   }
 
   function draw() {
-    const topics = [...new Set(data.envelopes.map((e) => e.category).filter(Boolean))];
-    if (topic && !topics.includes(topic)) topic = '';
-    clear(topicSel).append(h('option', { value: '', text: 'כל הנושאים' }), ...topics.map((t) => {
-      const o = h('option', { value: t, text: `${t} (${data.envelopes.filter((e) => e.category === t).length})` });
-      if (t === topic) o.selected = true;
-      return o;
-    }));
+    const all = data.envelopes;
+    const fillSel = (sel, values, current, allLabel, noneLabel, countOf, noneCount) => {
+      clear(sel).append(h('option', { value: '', text: allLabel }), ...values.map((v) => {
+        const o = h('option', { value: v, text: `${v} (${countOf(v)})` });
+        if (v === current) o.selected = true;
+        return o;
+      }));
+      if (noneCount && values.length) {
+        const o = h('option', { value: NONE, text: `${noneLabel} (${noneCount})` });
+        if (current === NONE) o.selected = true;
+        sel.append(o);
+      }
+    };
+    const projects = [...new Set(all.map((e) => e.project).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'he'));
+    if (project && project !== NONE && !projects.includes(project)) project = '';
+    fillSel(projectSel, projects, project, 'כל הפרויקטים', 'ללא פרויקט', (p) => all.filter((e) => e.project === p).length, all.filter((e) => !e.project).length);
+    projectSel.hidden = !projects.length;
+    const inProject = all.filter((e) => !project || (project === NONE ? !e.project : e.project === project));
+    const topics = [...new Set(inProject.map((e) => e.category).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'he'));
+    if (topic && topic !== NONE && !topics.includes(topic)) topic = '';
+    fillSel(topicSel, topics, topic, 'כל תתי-הנושאים', 'ללא תת-נושא', (t) => inProject.filter((e) => e.category === t).length, inProject.filter((e) => !e.category).length);
     topicSel.hidden = !topics.length;
-    const byTopicAndQuery = data.envelopes.filter((e) => (!topic || e.category === topic) &&
-      (!query || (e.title + ' ' + (e.category || '') + ' ' + e.signers.map((s) => s.name).join(' ')).toLowerCase().includes(query)));
+    const byTopicAndQuery = inProject.filter((e) => (!topic || (topic === NONE ? !e.category : e.category === topic)) &&
+      (!query || [e.title, e.project, e.category, ...e.signers.map((x) => x.name)].join(' ').toLowerCase().includes(query)));
+    clearBtn.hidden = !(project || topic || query || filter !== 'all');
     clear(tabs);
     for (const [k, label] of FILTERS) {
       tabs.append(h('button', { role: 'tab', 'aria-selected': String(k === filter), onclick: () => { filter = k; memo('esign.filter', k); draw(); } },
@@ -107,7 +133,7 @@ export async function renderList(main) {
         h('p', { class: 'small muted', text: `נותרו היום ${data.mailQuota} שליחות מייל (מגבלה של Gmail).` })),
       h('span', { class: 'spacer' }),
       h('a', { class: 'btn', href: '#/new' }, icon('plus'), 'מסמך חדש')),
-    h('div', { class: 'toolbar' }, h('div', { class: 'search' }, icon('search'), search), topicSel, tabs),
+    h('div', { class: 'toolbar' }, h('div', { class: 'search' }, icon('search'), search), projectSel, topicSel, tabs, clearBtn),
     listBox);
   draw();
   const t = setInterval(async () => {

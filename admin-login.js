@@ -1,8 +1,8 @@
 // First-time claim (setup code + new password) or normal sign-in.
-import { api, session } from './api.js?v=db1bbd0a';
-import { h, clear, spinner } from './util.js?v=db1bbd0a';
-import { errorText } from './format.js?v=db1bbd0a';
-import { icon } from './icons.js?v=db1bbd0a';
+import { api, session } from './api.js?v=c608926b';
+import { h, clear, spinner } from './util.js?v=c608926b';
+import { errorText } from './format.js?v=c608926b';
+import { icon } from './icons.js?v=c608926b';
 
 export async function renderLogin(root, done) {
   clear(root).append(h('div', { class: 'auth' }, spinner()));

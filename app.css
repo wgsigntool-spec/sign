@@ -1,12 +1,12 @@
 /* Ink, paper and sign-here flags. One accent (the yellow flag) marks what the signer must do. */
-@font-face { font-family: Heebo; font-weight: 400; font-display: swap; src: url(./heebo-hebrew-400-normal.woff2?v=db1bbd0a) format('woff2'); unicode-range: U+0590-05FF, U+200C-2010, U+20AA, U+25CC, U+FB1D-FB4F; }
-@font-face { font-family: Heebo; font-weight: 400; font-display: swap; src: url(./heebo-latin-400-normal.woff2?v=db1bbd0a) format('woff2'); unicode-range: U+0000-00FF, U+2000-206F, U+20AC, U+2122, U+2190-2199; }
-@font-face { font-family: Heebo; font-weight: 500; font-display: swap; src: url(./heebo-hebrew-500-normal.woff2?v=db1bbd0a) format('woff2'); unicode-range: U+0590-05FF, U+200C-2010, U+20AA, U+25CC, U+FB1D-FB4F; }
-@font-face { font-family: Heebo; font-weight: 500; font-display: swap; src: url(./heebo-latin-500-normal.woff2?v=db1bbd0a) format('woff2'); unicode-range: U+0000-00FF, U+2000-206F, U+20AC, U+2122, U+2190-2199; }
-@font-face { font-family: Heebo; font-weight: 700; font-display: swap; src: url(./heebo-hebrew-700-normal.woff2?v=db1bbd0a) format('woff2'); unicode-range: U+0590-05FF, U+200C-2010, U+20AA, U+25CC, U+FB1D-FB4F; }
-@font-face { font-family: Heebo; font-weight: 700; font-display: swap; src: url(./heebo-latin-700-normal.woff2?v=db1bbd0a) format('woff2'); unicode-range: U+0000-00FF, U+2000-206F, U+20AC, U+2122, U+2190-2199; }
-@font-face { font-family: 'Amatic SC'; font-weight: 700; font-display: swap; src: url(./amatic-sc-hebrew-700-normal.woff2?v=db1bbd0a) format('woff2'); unicode-range: U+0590-05FF, U+200C-2010, U+20AA, U+25CC, U+FB1D-FB4F; }
-@font-face { font-family: 'Amatic SC'; font-weight: 700; font-display: swap; src: url(./amatic-sc-latin-700-normal.woff2?v=db1bbd0a) format('woff2'); unicode-range: U+0000-00FF, U+2000-206F; }
+@font-face { font-family: Heebo; font-weight: 400; font-display: swap; src: url(./heebo-hebrew-400-normal.woff2?v=c608926b) format('woff2'); unicode-range: U+0590-05FF, U+200C-2010, U+20AA, U+25CC, U+FB1D-FB4F; }
+@font-face { font-family: Heebo; font-weight: 400; font-display: swap; src: url(./heebo-latin-400-normal.woff2?v=c608926b) format('woff2'); unicode-range: U+0000-00FF, U+2000-206F, U+20AC, U+2122, U+2190-2199; }
+@font-face { font-family: Heebo; font-weight: 500; font-display: swap; src: url(./heebo-hebrew-500-normal.woff2?v=c608926b) format('woff2'); unicode-range: U+0590-05FF, U+200C-2010, U+20AA, U+25CC, U+FB1D-FB4F; }
+@font-face { font-family: Heebo; font-weight: 500; font-display: swap; src: url(./heebo-latin-500-normal.woff2?v=c608926b) format('woff2'); unicode-range: U+0000-00FF, U+2000-206F, U+20AC, U+2122, U+2190-2199; }
+@font-face { font-family: Heebo; font-weight: 700; font-display: swap; src: url(./heebo-hebrew-700-normal.woff2?v=c608926b) format('woff2'); unicode-range: U+0590-05FF, U+200C-2010, U+20AA, U+25CC, U+FB1D-FB4F; }
+@font-face { font-family: Heebo; font-weight: 700; font-display: swap; src: url(./heebo-latin-700-normal.woff2?v=c608926b) format('woff2'); unicode-range: U+0000-00FF, U+2000-206F, U+20AC, U+2122, U+2190-2199; }
+@font-face { font-family: 'Amatic SC'; font-weight: 700; font-display: swap; src: url(./amatic-sc-hebrew-700-normal.woff2?v=c608926b) format('woff2'); unicode-range: U+0590-05FF, U+200C-2010, U+20AA, U+25CC, U+FB1D-FB4F; }
+@font-face { font-family: 'Amatic SC'; font-weight: 700; font-display: swap; src: url(./amatic-sc-latin-700-normal.woff2?v=c608926b) format('woff2'); unicode-range: U+0000-00FF, U+2000-206F; }
 
 :root {
   --deep: #0b2b45; --ink: #0f62ae; --ink-hover: #0c5394; --ink-soft: #e6f0fa; --aqua: #14a3b8; --aqua-soft: #e3f6f8;
@@ -404,3 +404,11 @@ dialog.modal.wide { width: min(640px, 96vw); }
   .app-top nav::-webkit-scrollbar { display: none; }
   .app-top nav a, .app-top nav button { padding: .4rem .6rem; font-size: .8rem; }
 }
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: .9rem; align-items: start; }
+@media (max-width: 640px) { .grid-2 { grid-template-columns: 1fr; } }
+.chip-tag.prj { background: #e7eef7; color: #0b2b45; }
+.chip-tag.as-btn.prj:hover { background: #d6e2f0; }
+.labels-btn { display: inline-flex; gap: .35rem; align-items: center; background: none; border: 0; padding: 0; cursor: pointer; }
+.toolbar .filter-select { width: auto; min-width: 160px; max-width: 240px; border-radius: 999px; background: #fff; }
+.toolbar .clear-filters { color: var(--ink); }
+.list-groupline { color: var(--muted); font-size: var(--fs-sm); margin: 1rem .2rem .4rem; display: flex; gap: .4rem; align-items: center; }
