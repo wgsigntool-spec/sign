@@ -1,7 +1,7 @@
 // Field editor: place, move and resize fields for each signer on the PDF pages.
-import { h, clear, avatar } from './util.js?v=6e388364';
-import { layoutPages } from './pdfview.js?v=6e388364';
-import { FIELD_LABEL, SIGNER_COLORS } from './admin-common.js?v=6e388364';
+import { h, clear, avatar } from './util.js?v=db1bbd0a';
+import { layoutPages } from './pdfview.js?v=db1bbd0a';
+import { FIELD_LABEL, SIGNER_COLORS } from './admin-common.js?v=db1bbd0a';
 
 const DEFAULT_PT = { signature: [170, 52], name: [150, 22], date: [95, 22], idnum: [110, 22], text: [160, 22], checkbox: [16, 16] };
 const OPTIONAL_TYPES = ['name', 'idnum', 'text', 'checkbox'];
@@ -9,8 +9,8 @@ const clamp = (v, a, b) => Math.min(Math.max(v, a), b);
 let seq = 0;
 export const newLid = () => ++seq;
 
-export function renderEditor(container, st, { onAddSignaturePage }) {
-  if (st.currentSigner == null) st.currentSigner = 0;
+export function renderEditor(container, st, { people, locked = [], onAddSignaturePage, extraTools = [] }) {
+  if (st.currentSigner == null || st.currentSigner >= people.length) st.currentSigner = 0;
   let placing = null;
   let selected = null;
   const sheetEls = [];
@@ -22,26 +22,27 @@ export function renderEditor(container, st, { onAddSignaturePage }) {
     h('div', { class: 'stack-sm' }, h('h3', { text: 'איזה שדה' }),
       h('div', { class: 'tool-btns' }, Object.keys(FIELD_LABEL).map((t) => (typeBtns[t] = h('button', { type: 'button', class: 'tool-btn', 'aria-pressed': 'false', text: FIELD_LABEL[t], onclick: () => setPlacing(placing === t ? null : t) })))),
       hint),
-    h('p', { class: 'xsmall muted', text: 'גוררים שדה כדי להזיז אותו, ומושכים את העיגול בפינה כדי לשנות גודל. מקש Delete מוחק שדה מסומן.' }),
-    h('button', { type: 'button', class: 'btn secondary wide', onclick: onAddSignaturePage }, 'הוספת דף חתימות בסוף'));
+    h('p', { class: 'xsmall muted', text: 'גוררים שדה כדי להזיז אותו, ומושכים את העיגול בפינה כדי לשנות גודל. לחיצה על שדה מאפשרת לשייך אותו לחותם אחר. מקש Delete מוחק שדה מסומן.' }),
+    ...extraTools,
+    onAddSignaturePage ? h('button', { type: 'button', class: 'btn secondary wide', onclick: onAddSignaturePage }, 'הוספת דף חתימות בסוף') : null);
   const sheets = h('div', { class: 'sheets' });
   clear(container).append(h('div', { class: 'editor' }, tools, sheets));
 
-  const color = (i) => SIGNER_COLORS[i % SIGNER_COLORS.length];
+  const color = (i) => (i == null ? '#8a97a6' : SIGNER_COLORS[i % SIGNER_COLORS.length]);
   function drawChips() {
     clear(chips);
-    st.signers.forEach((s, i) => {
+    people.forEach((p, i) => {
       const n = st.fields.filter((f) => f.signer === i).length;
-      chips.append(h('button', { type: 'button', class: 'chip', 'aria-pressed': String(i === st.currentSigner), style: { color: color(i) },
+      chips.append(h('button', { type: 'button', class: 'chip' + (p.fin ? ' fin' : ''), 'aria-pressed': String(i === st.currentSigner), style: { color: color(i) },
         onclick: () => { st.currentSigner = i; drawChips(); } },
-      avatar(s.name, color(i), { small: true }), h('span', { class: 'n', text: s.name }), h('span', { class: 'c', text: n ? `${n} שדות` : 'אין שדות' })));
+      avatar(p.name, color(i), { small: true }), h('span', { class: 'n', text: p.label }), h('span', { class: 'c', text: n ? `${n} שדות` : 'אין שדות' })));
     });
   }
   function setPlacing(t) {
     placing = t;
     for (const [k, b] of Object.entries(typeBtns)) b.setAttribute('aria-pressed', String(k === t));
     sheetEls.forEach((s) => s.classList.toggle('placing', !!t));
-    hint.textContent = t ? `לחצו במסמך במקום שבו יופיע השדה "${FIELD_LABEL[t]}" של ${st.signers[st.currentSigner].name}.` : '';
+    hint.textContent = t ? `לחצו במסמך במקום שבו יופיע השדה "${FIELD_LABEL[t]}" של ${people[st.currentSigner].label}.` : '';
   }
   function select(lid) {
     selected = lid;
@@ -53,15 +54,21 @@ export function renderEditor(container, st, { onAddSignaturePage }) {
     const req = h('input', { type: 'checkbox' });
     req.checked = !!f.required;
     req.addEventListener('change', () => { f.required = req.checked; });
-    const el = h('div', { class: 'fbox ed', 'data-lid': f.lid, tabindex: 0, role: 'button', 'aria-label': `${FIELD_LABEL[f.type]} של ${st.signers[f.signer].name}`, style: { '--c': color(f.signer) } },
-      h('span', { class: 'lbl', text: `${FIELD_LABEL[f.type]} · ${st.signers[f.signer].name.split(' ')[0]}` }),
+    const who = h('select', { 'aria-label': 'שיוך לחותם' },
+      f.signer == null ? h('option', { value: '', text: 'לא משויך' }) : null,
+      people.map((p, i) => { const o = h('option', { value: String(i), text: p.label }); if (i === f.signer) o.selected = true; return o; }));
+    who.addEventListener('change', () => { if (who.value !== '') { f.signer = Number(who.value); st.currentSigner = f.signer; drawFields(); } });
+    const owner = f.signer == null ? 'לא משויך' : people[f.signer].label;
+    const el = h('div', { class: 'fbox ed' + (f.signer == null ? ' unassigned' : ''), 'data-lid': f.lid, tabindex: 0, role: 'button', 'aria-label': `${FIELD_LABEL[f.type]} של ${owner}` },
+      h('span', { class: 'lbl', text: `${FIELD_LABEL[f.type]} · ${f.signer == null ? (f.detectedName || 'לא משויך') : people[f.signer].name.split(' ')[0] + (people[f.signer].fin ? ' (סופי)' : '')}` }),
       h('button', { type: 'button', class: 'x', 'aria-label': 'מחיקת השדה', text: '×', onclick: (e) => { e.stopPropagation(); remove(f.lid); } }),
       h('span', { class: 'rs', 'aria-hidden': 'true' }),
-      OPTIONAL_TYPES.includes(f.type) ? h('label', { class: 'req', onpointerdown: (e) => e.stopPropagation() }, req, 'חובה') : null);
+      h('div', { class: 'tb', onpointerdown: (e) => e.stopPropagation() }, who,
+        OPTIONAL_TYPES.includes(f.type) ? h('label', {}, req, 'חובה') : null));
     el.style.setProperty('--c', color(f.signer));
     position(el, f);
     el.addEventListener('pointerdown', (e) => {
-      if (e.target.closest('.x, .req')) return;
+      if (e.target.closest('.x, .tb')) return;
       e.preventDefault();
       e.stopPropagation();
       select(f.lid);
@@ -86,6 +93,11 @@ export function renderEditor(container, st, { onAddSignaturePage }) {
   function drawFields() {
     sheetEls.forEach((sheet, i) => {
       sheet.querySelectorAll('.fbox').forEach((x) => x.remove());
+      locked.filter((f) => f.page === i).forEach((f) => {
+        const el = h('div', { class: 'fbox lockd', 'aria-hidden': 'true' }, h('span', { class: 'lbl', text: `${FIELD_LABEL[f.type]} · ${f.owner}` }));
+        position(el, f);
+        sheet.append(el);
+      });
       st.fields.filter((f) => f.page === i).forEach((f) => sheet.append(fieldEl(f, sheet)));
     });
     if (selected) select(selected);

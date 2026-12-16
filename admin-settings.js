@@ -1,9 +1,9 @@
 // Business details, where signed documents go, reminder default, notifications, password.
-import { api, session } from './api.js?v=6e388364';
-import { h, clear, toast, spinner } from './util.js?v=6e388364';
-import { errorText } from './format.js?v=6e388364';
-import { APP_URL } from './config.js?v=6e388364';
-import { onError, reminderSelect } from './admin-common.js?v=6e388364';
+import { api, session } from './api.js?v=db1bbd0a';
+import { h, clear, toast, spinner } from './util.js?v=db1bbd0a';
+import { errorText } from './format.js?v=db1bbd0a';
+import { APP_URL } from './config.js?v=db1bbd0a';
+import { onError, reminderSelect } from './admin-common.js?v=db1bbd0a';
 
 function shrinkLogo(file) {
   return new Promise((resolve, reject) => {
@@ -66,7 +66,7 @@ export async function renderSettings(main) {
   h('p', { class: 'small muted' }, 'המיילים יוצאים מהחשבון ', h('span', { class: 'ltr', text: data.owner }), '.'),
   h('label', { class: 'field' }, h('span', { text: 'ברירת מחדל לתזכורות אוטומטיות' }), rem),
   h('label', { class: 'check' }, each, h('span', { text: 'לשלוח לי מייל בכל פעם שמישהו חותם' })),
-  h('label', { class: 'check' }, copy, h('span', { text: 'לשלוח עותק של המסמך החתום לכל חותם שיש לו מייל' })),
+  h('label', { class: 'check' }, copy, h('span', { text: 'בבקשה חדשה, לסמן כברירת מחדל גם את החותמים כמקבלי המסמך החתום' })),
   h('div', {}, saveBtn));
 
   const cur = h('input', { type: 'password', autocomplete: 'current-password' });

@@ -1,17 +1,17 @@
 // Signer page: opened from a personal link (s.html#<token>), works on a phone without any account.
-import { api } from './api.js?v=6e388364';
-import { h, $, clear, toast, b64ToBytes, downloadBytes, clientInfo, fetchIp, spinner, avatar } from './util.js?v=6e388364';
-import { errorText } from './format.js?v=6e388364';
-import { openPdf, layoutPages, renderInto } from './pdfview.js?v=6e388364';
-import { ensureFonts, textPng, checkPng, fitPng } from './render-values.js?v=6e388364';
-import { promptModal, modal } from './modal.js?v=6e388364';
-import { openPad } from './sign-pad.js?v=6e388364';
-import { icon } from './icons.js?v=6e388364';
-import { isValidIsraeliId } from './format.js?v=6e388364';
+import { api } from './api.js?v=db1bbd0a';
+import { h, $, clear, toast, b64ToBytes, downloadBytes, clientInfo, fetchIp, spinner, avatar } from './util.js?v=db1bbd0a';
+import { errorText } from './format.js?v=db1bbd0a';
+import { openPdf, layoutPages, renderInto } from './pdfview.js?v=db1bbd0a';
+import { ensureFonts, textPng, checkPng, fitPng, scalePng } from './render-values.js?v=db1bbd0a';
+import { promptModal, modal } from './modal.js?v=db1bbd0a';
+import { openInPlace } from './sign-inplace.js?v=db1bbd0a';
+import { icon } from './icons.js?v=db1bbd0a';
+import { isValidIsraeliId } from './format.js?v=db1bbd0a';
 
 const root = $('#app');
 const token = decodeURIComponent(location.hash.slice(1)).trim();
-const state = { d: null, pdfBytes: null, values: {}, adopted: null, client: clientInfo(), boxes: {} };
+const state = { d: null, pdfBytes: null, values: {}, adopted: null, client: clientInfo(), boxes: {}, sheets: [], newFields: [], placing: false };
 const subKey = 'esign.sub.' + token;
 const FLAG = { signature: 'חתמו כאן', name: 'שם מלא', date: 'תאריך', idnum: 'מספר ת״ז', text: 'מלאו כאן', checkbox: 'סמנו' };
 const EMPTY = { signature: 'לחצו לחתימה', name: 'לחצו להוספת שם', date: 'תאריך', idnum: 'לחצו להזנה', text: 'לחצו לכתיבה', checkbox: '' };
@@ -62,32 +62,44 @@ async function boot() {
   try {
     const d = await api('signer.open', { token, client: state.client, withPdf: true });
     state.d = d;
+    if (d.signer.status === 'waiting') return showWaiting();
     state.pdfBytes = b64ToBytes(d.pdfB64);
+    state.others = Object.fromEntries((d.others || []).map((o) => [o.fieldId, o.png]));
     document.title = d.envelope.title + ' – חתימה';
     if (d.signer.status === 'signed') return showSigned();
     showIntro();
   } catch (e) { showError(e); }
 }
 
+function showWaiting() {
+  const env = state.d.envelope;
+  document.title = env.title + ' – חתימה סופית';
+  message('wait', 'המסמך עוד בסבב חתימות',
+    `הוגדרת כחותם/ת הסופי/ת לשחרור "${env.title}". כרגע ${env.signedCount} מתוך ${env.signerCount - 1} חתמו. כשכולם יחתמו יישלח אליך קישור לחתימה הסופית, ואפשר יהיה לחתום כאן.`,
+    [h('button', { class: 'btn secondary', onclick: () => location.reload() }, 'בדיקה שוב')]);
+}
+
 function showIntro() {
   const { envelope: env, signer } = state.d;
   const who = bizName() || 'השולח';
+  const isFinal = signer.role === 'final';
   const mine = myFields();
   const thumb = h('canvas', { 'aria-hidden': 'true' });
   show(h('div', { class: 's-wrap' },
     brand(),
     h('section', { class: 's-hero' },
-      h('p', { class: 'ask' }, icon('shield'), `${who} מבקש/ת את חתימתך`),
+      h('p', { class: 'ask' }, icon('shield'), isFinal ? 'כל הצדדים חתמו. נשארה החתימה הסופית שלך' : `${who} מבקש/ת את חתימתך`),
       h('h1', { text: env.title }),
       waves()),
     h('div', { class: 's-preview' },
       h('div', { class: 'thumb' }, thumb),
       h('div', { class: 'facts' },
         h('span', {}, icon('pages'), h('b', { text: `${env.pages.length} ${env.pages.length === 1 ? 'עמוד' : 'עמודים'}` })),
-        h('span', {}, icon('pen'), `${mine.length} ${mine.length === 1 ? 'שדה' : 'שדות'} למילוי שלך`),
+        state.d.signer.free ? h('span', {}, icon('pen'), 'תבחרו איפה לחתום במסמך') : h('span', {}, icon('pen'), `${mine.length} ${mine.length === 1 ? 'שדה' : 'שדות'} למילוי שלך`),
         h('span', {}, icon('clock'), 'פחות מדקה, בלי הרשמה'))),
     env.message ? h('div', { class: 's-msg' }, avatar(who, '#14a3b8'), h('p', { class: 'bubble', text: env.message })) : null,
-    h('p', { class: 's-for' }, icon('pen'), h('span', { text: `החתימה עבור ${signer.name}` + (env.signerCount > 1 ? ` · ${env.signerCount} חותמים במסמך, כל אחד בקישור שלו` : '') })),
+    h('p', { class: 's-for' }, icon('pen'), h('span', { text: isFinal ? `חתימה סופית לשחרור המסמך, עבור ${signer.name}` : `החתימה עבור ${signer.name}` + (env.signerCount > 1 ? ` · ${env.signerCount} חותמים במסמך, כל אחד בקישור שלו` : '') })),
+    signer.alsoFinal ? h('p', { class: 's-note' }, icon('clock'), h('span', { text: 'הוגדרת גם כחותם/ת הסופי/ת. אחרי שכל הצדדים יחתמו יישלח אליך קישור נוסף לחתימת השחרור.' })) : null,
     h('div', { class: 's-cta' }, h('div', { class: 'in' },
       h('button', { class: 'btn big wide', onclick: showDoc }, icon('doc'), 'פתיחת המסמך'),
       h('button', { class: 'linkbtn', text: 'אני לא מעוניין/ת לחתום', onclick: decline })))));
@@ -100,7 +112,7 @@ function getPdf() {
 }
 
 // ---------- Document ----------
-const myFields = () => state.d.envelope.fields.filter((f) => f.mine);
+const myFields = () => state.d.envelope.fields.filter((f) => f.mine).concat(state.newFields);
 const required = () => myFields().filter((f) => f.required);
 const isFilled = (f) => f.type === 'checkbox' ? !!state.values[f.id] : !!(state.values[f.id] && state.values[f.id].png);
 const ptSize = (f) => { const p = state.d.envelope.pages[f.page]; return { w: f.w * p.w, h: f.h * p.h }; };
@@ -110,13 +122,14 @@ async function showDoc() {
   const env = state.d.envelope;
   const counter = h('span', { class: 'count', 'aria-live': 'polite' });
   const mainBtn = h('button', { class: 'btn big', onclick: onMain });
+  const addBtn = h('button', { class: 'btn secondary', hidden: true, onclick: () => startPlacing() }, icon('plus'), 'חתימה');
   const fill = h('i');
   const sheets = h('div', { class: 'sheets', 'aria-label': 'דפי המסמך' });
   show(
     h('div', { class: 's-doc-top' }, h('div', { class: 'in' }, h('span', { class: 'ttl', text: env.title }), h('button', { class: 'btn ghost', onclick: decline, text: 'סירוב' })), h('div', { class: 'bar', 'aria-hidden': 'true' }, fill)),
     h('div', { class: 's-doc' }, sheets),
-    h('div', { class: 's-bar' }, h('div', { class: 'in' }, counter, mainBtn)));
-  state.ui = { counter, mainBtn, fill };
+    h('div', { class: 's-bar' }, h('div', { class: 'in' }, counter, addBtn, mainBtn)));
+  state.ui = { counter, mainBtn, fill, addBtn };
   await ensureFonts();
   for (const f of myFields()) if (f.type === 'date' && !state.values[f.id]) setText(f, state.d.serverDate);
   let pdf;
@@ -124,18 +137,66 @@ async function showDoc() {
   layoutPages(pdf, env.pages, sheets, (i, s) => {
     const canvas = h('canvas');
     const el = h('div', { class: 'sheet', 'data-page': i, style: { aspectRatio: `${s.w} / ${s.h}`, maxWidth: '820px' } }, canvas, h('span', { class: 'pno', text: `עמוד ${i + 1} מתוך ${env.pages.length}` }));
-    env.fields.filter((f) => f.page === i).forEach((f) => el.append(fieldBox(f)));
+    env.fields.filter((f) => f.page === i).concat(state.newFields.filter((f) => f.page === i)).forEach((f) => el.append(fieldBox(f)));
+    el.addEventListener('click', (e) => { if (state.placing && !e.target.closest('.fbox')) placeAt(i, el, e); });
+    state.sheets[i] = el;
     return { el, canvas, index: i };
   });
+  state.pdf = pdf;
   updateBar();
-  setTimeout(() => { const first = required().sort(order).find((f) => !isFilled(f)); if (first) toast('השדות הצהובים מחכים לך. אפשר ללחוץ "לשדה הבא".'); }, 600);
+  setTimeout(() => {
+    if (state.d.signer.free && !state.newFields.length) toast('לחצו "הוספת חתימה" ואז במקום שבו תרצו לחתום.');
+    else if (required().sort(order).find((f) => !isFilled(f))) toast('השדות הצהובים מחכים לך. אפשר ללחוץ "לשדה הבא".');
+  }, 600);
+}
+
+// ---------- Signer chooses the place ----------
+function startPlacing() {
+  if (state.newFields.length >= 6) return toast('אפשר להוסיף עד 6 חתימות.');
+  state.placing = true;
+  state.sheets.forEach((el) => el && el.classList.add('placing'));
+  toast('לחצו במסמך במקום שבו תרצו לחתום.');
+}
+
+function stopPlacing() {
+  state.placing = false;
+  state.sheets.forEach((el) => el && el.classList.remove('placing'));
+}
+
+async function placeAt(i, el, e) {
+  stopPlacing();
+  const p = state.d.envelope.pages[i];
+  const r = el.getBoundingClientRect();
+  const w = Math.min(170 / p.w, 0.8), hh = Math.min(52 / p.h, 0.3);
+  const clamp = (v, a, b) => Math.min(Math.max(v, a), b);
+  const f = {
+    id: 'n' + (Date.now() % 1e6) + state.newFields.length, type: 'signature', page: i, required: true, mine: true, free: true,
+    x: clamp((e.clientX - r.left) / r.width - w / 2, 0, 1 - w), y: clamp((e.clientY - r.top) / r.height - hh / 2, 0, 1 - hh), w, h: hh,
+  };
+  state.newFields.push(f);
+  el.append(fieldBox(f));
+  await onField(f, true);
+  if (!isFilled(f)) removeNewField(f);
+}
+
+function removeNewField(f) {
+  state.newFields = state.newFields.filter((x) => x !== f);
+  delete state.values[f.id];
+  if (state.boxes[f.id]) state.boxes[f.id].remove();
+  delete state.boxes[f.id];
+  updateBar();
 }
 
 function fieldBox(f) {
   const style = { left: f.x * 100 + '%', top: f.y * 100 + '%', width: f.w * 100 + '%', height: f.h * 100 + '%' };
-  if (!f.mine) return h('div', { class: 'fbox other', style, 'aria-hidden': 'true' }, h('span', { class: 'in', text: 'חותם אחר' }));
-  const box = h('button', { class: 'fbox mine', type: 'button', style, 'aria-label': FLAG[f.type] + (f.required ? '' : ' (רשות)') });
-  box.addEventListener('click', () => onField(f));
+  if (!f.mine) {
+    const png = state.others && state.others[f.id];
+    return png ? h('div', { class: 'fbox other done', style, 'aria-hidden': 'true' }, h('img', { src: png, alt: '' }))
+      : h('div', { class: 'fbox other', style, 'aria-hidden': 'true' }, h('span', { class: 'in', text: 'חותם אחר' }));
+  }
+  const box = h('div', { class: 'fbox mine' + (f.free ? ' free' : ''), role: 'button', tabindex: 0, style, 'aria-label': FLAG[f.type] + (f.required ? '' : ' (רשות)') });
+  box.addEventListener('click', (e) => { if (!e.target.closest('.rm')) onField(f); });
+  box.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onField(f); } });
   state.boxes[f.id] = box;
   paintBox(f);
   return box;
@@ -150,6 +211,7 @@ function paintBox(f) {
   box.append(h('span', { class: 'flag', text: FLAG[f.type] + (f.required ? '' : ' · רשות') }));
   if (v && v.png) box.append(h('img', { src: v.png, alt: v.text || 'חתימה' }));
   else box.append(h('span', { class: 'in', text: EMPTY[f.type] }));
+  if (f.free) box.append(h('button', { class: 'rm', type: 'button', 'aria-label': 'הסרת החתימה', text: '×', onclick: () => removeNewField(f) }));
 }
 
 function setText(f, text) {
@@ -164,14 +226,16 @@ function setSignature(f, canvas) {
   paintBox(f);
 }
 
-async function onField(f) {
+async function onField(f, fresh = false) {
   if (f.type === 'signature') {
-    if (!isFilled(f) && state.adopted) { setSignature(f, state.adopted); toast('החתימה שלך נוספה. לחיצה נוספת תאפשר לחתום מחדש.'); }
+    if (!isFilled(f) && state.adopted && !fresh) { setSignature(f, state.adopted); toast('החתימה שלך נוספה. לחיצה נוספת תאפשר לחתום מחדש.'); }
     else {
-      const c = await openPad({ name: state.d.signer.name });
+      const c = await openInPlace({ pdf: state.pdf, field: f, page: state.d.envelope.pages[f.page], name: state.d.signer.name });
       if (c) {
         state.adopted = c;
-        setSignature(f, c);
+        const s = ptSize(f);
+        state.values[f.id] = { png: scalePng(c, s.w, s.h), text: '' };
+        paintBox(f);
         const others = myFields().filter((x) => x.type === 'signature' && x.id !== f.id && !isFilled(x));
         if (others.length) toast(`יש עוד ${others.length} מקומות לחתימה. לחיצה עליהם תוסיף את אותה חתימה.`);
       }
@@ -203,15 +267,19 @@ function updateBar() {
   const done = req.filter(isFilled).length;
   clear(state.ui.counter).append(h('b', { text: String(done) }), ` מתוך ${req.length}`);
   state.ui.fill.style.width = (req.length ? (done / req.length) * 100 : 100) + '%';
-  const all = done === req.length;
-  state.ui.mainBtn.textContent = all ? 'סיום ושליחה' : 'לשדה הבא';
-  state.ui.mainBtn.dataset.mode = all ? 'finish' : 'next';
+  const free = state.d.signer.free;
+  const all = done === req.length && (!free || state.newFields.some(isFilled));
+  state.ui.mainBtn.textContent = all ? 'סיום ושליחה' : free && done === req.length ? 'הוספת חתימה' : 'לשדה הבא';
+  state.ui.mainBtn.dataset.mode = all ? 'finish' : free && done === req.length ? 'add' : 'next';
+  state.ui.addBtn.hidden = !(free && all);
+  if (free && !req.length) clear(state.ui.counter).append(h('b', { text: '0' }), ' חתימות');
   const next = req.slice().sort(order).find((f) => !isFilled(f));
   for (const [id, box] of Object.entries(state.boxes)) box.classList.toggle('active', !!next && next.id === id);
 }
 
 function onMain() {
   if (state.ui.mainBtn.dataset.mode === 'finish') return finish();
+  if (state.ui.mainBtn.dataset.mode === 'add') return startPlacing();
   const next = required().sort(order).find((f) => !isFilled(f));
   const box = next && state.boxes[next.id];
   if (!box) return;
@@ -229,7 +297,7 @@ async function finish() {
   const ok = await modal({
     title: 'שליחת החתימה',
     body: [
-      h('p', { text: `מילאת את כל השדות במסמך "${state.d.envelope.title}".` }),
+      h('p', { text: state.d.signer.free ? `הוספת ${state.newFields.filter(isFilled).length} חתימות למסמך "${state.d.envelope.title}".` : `מילאת את כל השדות במסמך "${state.d.envelope.title}".` }),
       h('label', { class: 'check' }, consent, h('span', { text: 'קראתי את המסמך ואני מסכים/ה לחתום עליו באופן אלקטרוני.' })),
       err,
     ],
@@ -244,7 +312,8 @@ async function finish() {
   const values = myFields().filter(isFilled).map((f) => ({ fieldId: f.id, png: state.values[f.id].png, text: state.values[f.id].text || '' }));
   show(h('div', { class: 's-wrap' }, brand(), spinner('שולח את החתימה…')));
   try {
-    const r = await api('signer.submit', { token, submissionId: sub, consent: true, values, client: state.client });
+    const newFields = state.newFields.filter(isFilled).map(({ id, page, x, y, w, h: hh }) => ({ tempId: id, type: 'signature', page, x, y, w, h: hh }));
+    const r = await api('signer.submit', { token, submissionId: sub, consent: true, values, newFields, client: state.client });
     showDone(r.status);
   } catch (e) {
     if (e.code === 'ALREADY_SIGNED') return message('ok', 'כבר חתמת על המסמך', errorText(e.code));

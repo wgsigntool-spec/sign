@@ -1,5 +1,5 @@
 // JSON-over-POST client for the Apps Script backend. text/plain avoids a CORS preflight.
-import { API_URL } from './config.js?v=6e388364';
+import { API_URL } from './config.js?v=db1bbd0a';
 
 export class ApiError extends Error {
   constructor(code, message) { super(message || code); this.code = code; }

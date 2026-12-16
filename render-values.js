@@ -70,3 +70,10 @@ export function fitPng(srcCanvas, wPt, hPt) {
   c.getContext('2d').drawImage(srcCanvas, b.x, b.y, b.w, b.h, (c.width - dw) / 2, (c.height - dh) / 2, dw, dh);
   return c.toDataURL('image/png');
 }
+
+// Resizes a field-shaped canvas (drawn in place) to the field's PNG size, keeping exactly what was drawn.
+export function scalePng(srcCanvas, wPt, hPt) {
+  const c = blank(wPt, hPt);
+  c.getContext('2d').drawImage(srcCanvas, 0, 0, c.width, c.height);
+  return c.toDataURL('image/png');
+}

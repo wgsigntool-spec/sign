@@ -1,13 +1,13 @@
 // Shared pieces of the admin app: navigation, error handling, status labels.
-import { session } from './api.js?v=6e388364';
-import { h, toast } from './util.js?v=6e388364';
-import { errorText } from './format.js?v=6e388364';
+import { session } from './api.js?v=db1bbd0a';
+import { h, toast } from './util.js?v=db1bbd0a';
+import { errorText } from './format.js?v=db1bbd0a';
 
 export const STATUS = {
   pending: ['ממתין לחתימות', 'warn'], completing: ['מכין את הקובץ החתום', ''], completed: ['נחתם', 'ok'],
   declined: ['סורב', 'bad'], cancelled: ['בוטל', 'mute'], failed: ['תקלה בהכנת הקובץ', 'bad'],
 };
-export const SIGNER_STATUS = { pending: ['טרם פתח/ה', 'mute'], opened: ['פתח/ה, טרם חתם/ה', 'warn'], signed: ['חתם/ה', 'ok'], declined: ['סירב/ה', 'bad'] };
+export const SIGNER_STATUS = { waiting: ['ממתין/ה לסוף הסבב', 'mute'], pending: ['טרם פתח/ה', 'mute'], opened: ['פתח/ה, טרם חתם/ה', 'warn'], signed: ['חתם/ה', 'ok'], declined: ['סירב/ה', 'bad'] };
 export const SIGNER_COLORS = ['#2563eb', '#db2777', '#059669', '#d97706', '#7c3aed', '#0891b2', '#dc2626', '#4d7c0f', '#9333ea', '#0f766e', '#c2410c', '#be185d', '#1d4ed8', '#15803d', '#a16207', '#6d28d9'];
 export const FIELD_LABEL = { signature: 'חתימה', name: 'שם מלא', date: 'תאריך', idnum: 'ת״ז', text: 'טקסט', checkbox: 'סימון V' };
 export const REMINDER_OPTIONS = [[0, 'בלי תזכורות'], [1, 'כל יום'], [2, 'כל יומיים'], [3, 'כל 3 ימים'], [7, 'פעם בשבוע']];
