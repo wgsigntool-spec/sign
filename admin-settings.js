@@ -1,9 +1,9 @@
 // Business details, where signed documents go, reminder default, notifications, password.
-import { api, session } from './api.js?v=c608926b';
-import { h, clear, toast, spinner } from './util.js?v=c608926b';
-import { errorText } from './format.js?v=c608926b';
-import { APP_URL } from './config.js?v=c608926b';
-import { onError, reminderSelect } from './admin-common.js?v=c608926b';
+import { api, session } from './api.js?v=e24cfb50';
+import { h, clear, toast, spinner } from './util.js?v=e24cfb50';
+import { errorText } from './format.js?v=e24cfb50';
+import { APP_URL } from './config.js?v=e24cfb50';
+import { onError, reminderSelect, me, isAdmin } from './admin-common.js?v=e24cfb50';
 
 function shrinkLogo(file) {
   return new Promise((resolve, reject) => {
@@ -26,11 +26,11 @@ export async function renderSettings(main) {
   clear(main).append(spinner());
   let data;
   try { data = await api('admin.getSettings'); } catch (e) { clear(main); return onError(e); }
+  // Only admins change the system settings; everyone manages their own password.
   const s = data.settings;
   let logo;
   const mk = (type, value, attrs = {}) => { const el = h('input', { type, ...attrs }); el.value = value || ''; return el; };
   const biz = mk('text', s.businessName, { maxlength: 100 });
-  const notify = mk('email', s.notifyEmail, { class: 'ltr', maxlength: 200 });
   const reply = mk('email', s.replyTo, { class: 'ltr', maxlength: 200, placeholder: 'לא חובה' });
   const rem = reminderSelect(s.defaultReminderDays ?? 2);
   const each = h('input', { type: 'checkbox' }); each.checked = !!s.notifyEachSign;
@@ -49,7 +49,7 @@ export async function renderSettings(main) {
     e.preventDefault();
     saveBtn.disabled = true;
     try {
-      const payload = { businessName: biz.value, notifyEmail: notify.value, replyTo: reply.value, defaultReminderDays: Number(rem.value), notifyEachSign: each.checked, copyToSigners: copy.checked, appUrl: APP_URL };
+      const payload = { businessName: biz.value, notifyEmail: s.notifyEmail, replyTo: reply.value, defaultReminderDays: Number(rem.value), notifyEachSign: each.checked, copyToSigners: copy.checked, appUrl: APP_URL };
       if (logo !== undefined) payload.logo = logo;
       await api('admin.saveSettings', payload);
       logo = undefined;
@@ -61,11 +61,11 @@ export async function renderSettings(main) {
   h('label', { class: 'field' }, h('span', { text: 'שם העסק' }), biz, h('span', { class: 'hint', text: 'מופיע לחותמים ("… מבקש/ת את חתימתך") ובשם השולח של המיילים.' })),
   h('div', { class: 'field' }, h('span', { text: 'לוגו' }), h('div', { class: 'row' }, prev, logoInput, removeLogo), h('span', { class: 'hint', text: 'PNG או JPG. מוקטן אוטומטית.' })),
   h('h2', { text: 'מיילים' }),
-  h('label', { class: 'field' }, h('span', { text: 'כתובת לקבלת המסמכים החתומים וההתראות' }), notify),
+  h('p', { class: 'small muted', text: 'ההתראות והמסמך החתום נשלחים למייל של מי שיצר/ה את הבקשה.' }),
   h('label', { class: 'field' }, h('span', { text: 'כתובת לתשובות של החותמים' }), reply, h('span', { class: 'hint', text: 'אם חותם עונה למייל, התשובה תגיע לכתובת הזו.' })),
   h('p', { class: 'small muted' }, 'המיילים יוצאים מהחשבון ', h('span', { class: 'ltr', text: data.owner }), '.'),
   h('label', { class: 'field' }, h('span', { text: 'ברירת מחדל לתזכורות אוטומטיות' }), rem),
-  h('label', { class: 'check' }, each, h('span', { text: 'לשלוח לי מייל בכל פעם שמישהו חותם' })),
+  h('label', { class: 'check' }, each, h('span', { text: 'לשלוח לבעל/ת הבקשה מייל בכל פעם שמישהו חותם' })),
   h('label', { class: 'check' }, copy, h('span', { text: 'בבקשה חדשה, לסמן כברירת מחדל גם את החותמים כמקבלי המסמך החתום' })),
   h('div', {}, saveBtn));
 
@@ -88,5 +88,9 @@ export async function renderSettings(main) {
   h('label', { class: 'field' }, h('span', { text: 'הסיסמה החדשה שוב' }), n2),
   h('div', {}, h('button', { class: 'btn secondary', type: 'submit', text: 'החלפת סיסמה' })));
 
-  clear(main).append(h('div', { class: 'page-head' }, h('h1', { text: 'הגדרות' })), h('div', { class: 'stack', style: { maxWidth: '720px' } }, form, pwForm));
+  const mine = h('section', { class: 'panel stack-sm' }, h('h2', { text: 'החשבון שלי' }),
+    h('p', {}, h('strong', { text: me.user.name || '' }), ' ', h('span', { class: 'ltr muted', text: me.user.email })),
+    h('p', { class: 'small muted', text: isAdmin() ? 'מנהל/ת מערכת: רואה את כל המסמכים ומנהל/ת משתמשים.' : 'רואה את המסמכים שיצרת ואת מה ששיתפו איתך.' }));
+  clear(main).append(h('div', { class: 'page-head' }, h('h1', { text: 'הגדרות' })),
+    h('div', { class: 'stack', style: { maxWidth: '720px' } }, mine, isAdmin() ? form : null, pwForm));
 }

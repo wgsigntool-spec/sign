@@ -1,7 +1,7 @@
 // Shared pieces of the admin app: navigation, error handling, status labels.
-import { session } from './api.js?v=c608926b';
-import { h, toast } from './util.js?v=c608926b';
-import { errorText } from './format.js?v=c608926b';
+import { session } from './api.js?v=e24cfb50';
+import { h, toast } from './util.js?v=e24cfb50';
+import { errorText } from './format.js?v=e24cfb50';
 
 export const STATUS = {
   pending: ['ממתין לחתימות', 'warn'], completing: ['מכין את הקובץ החתום', ''], completed: ['נחתם', 'ok'],
@@ -17,10 +17,17 @@ export function pill(map, status) {
   return h('span', { class: 'pill ' + kind, text: label });
 }
 
+// The logged-in user, loaded once per page load.
+export const me = { user: null };
+export const isAdmin = () => !!me.user && me.user.role === 'admin';
+export const LEVELS = [['view', 'צפייה'], ['edit', 'עריכה'], ['full', 'שליטה מלאה']];
+export const LEVEL_NAME = Object.fromEntries(LEVELS);
+export const can = (access, need) => ['view', 'edit', 'full'].indexOf(access) >= ['view', 'edit', 'full'].indexOf(need);
+
 export const go = (hash) => { if (location.hash === hash) window.dispatchEvent(new HashChangeEvent('hashchange')); else location.hash = hash; };
 
 export function onError(e) {
-  if (e && e.code === 'UNAUTHORIZED') { session.clear(); go('#/login'); return; }
+  if (e && e.code === 'UNAUTHORIZED') { session.clear(); me.user = null; go('#/login'); return; }
   toast(errorText(e && e.code), 'error');
 }
 

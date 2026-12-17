@@ -1,5 +1,5 @@
 // JSON-over-POST client for the Apps Script backend. text/plain avoids a CORS preflight.
-import { API_URL } from './config.js?v=c608926b';
+import { API_URL } from './config.js?v=e24cfb50';
 
 export class ApiError extends Error {
   constructor(code, message) { super(message || code); this.code = code; }
@@ -13,12 +13,12 @@ export const session = {
 };
 
 // Actions that are safe to repeat after a network failure.
-const RETRYABLE = new Set(['admin.status', 'admin.list', 'admin.get', 'admin.getPdf', 'admin.getSettings',
+const RETRYABLE = new Set(['admin.status', 'admin.list', 'admin.get', 'admin.getPdf', 'admin.getSettings', 'user.me', 'user.directory', 'admin.users',
   'signer.open', 'signer.getPdf', 'signer.submit']);
 
 export async function api(action, payload = {}) {
   const body = { action, ...payload };
-  if (action.startsWith('admin.') && session.get()) body.session = session.get();
+  if ((action.startsWith('admin.') || action.startsWith('user.')) && session.get()) body.session = session.get();
   const text = JSON.stringify(body);
   const tries = RETRYABLE.has(action) ? 3 : 1;
   let lastErr;

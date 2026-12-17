@@ -1,13 +1,13 @@
 // Signer page: opened from a personal link (s.html#<token>), works on a phone without any account.
-import { api } from './api.js?v=c608926b';
-import { h, $, clear, toast, b64ToBytes, downloadBytes, clientInfo, fetchIp, spinner, avatar } from './util.js?v=c608926b';
-import { errorText } from './format.js?v=c608926b';
-import { openPdf, layoutPages, renderInto } from './pdfview.js?v=c608926b';
-import { ensureFonts, textPng, checkPng, fitPng, scalePng } from './render-values.js?v=c608926b';
-import { promptModal, modal } from './modal.js?v=c608926b';
-import { openInPlace } from './sign-inplace.js?v=c608926b';
-import { icon } from './icons.js?v=c608926b';
-import { isValidIsraeliId } from './format.js?v=c608926b';
+import { api } from './api.js?v=e24cfb50';
+import { h, $, clear, toast, b64ToBytes, downloadBytes, clientInfo, fetchIp, spinner, avatar } from './util.js?v=e24cfb50';
+import { errorText } from './format.js?v=e24cfb50';
+import { openPdf, layoutPages, renderInto } from './pdfview.js?v=e24cfb50';
+import { ensureFonts, textPng, checkPng, fitPng, scalePng } from './render-values.js?v=e24cfb50';
+import { promptModal, modal } from './modal.js?v=e24cfb50';
+import { openInPlace } from './sign-inplace.js?v=e24cfb50';
+import { icon } from './icons.js?v=e24cfb50';
+import { isValidIsraeliId } from './format.js?v=e24cfb50';
 
 const root = $('#app');
 const token = decodeURIComponent(location.hash.slice(1)).trim();
@@ -118,7 +118,15 @@ const isFilled = (f) => f.type === 'checkbox' ? !!state.values[f.id] : !!(state.
 const ptSize = (f) => { const p = state.d.envelope.pages[f.page]; return { w: f.w * p.w, h: f.h * p.h }; };
 const order = (a, b) => a.page - b.page || a.y - b.y || b.x - a.x;
 
+// The first tap tells the server the person opened the request (page loads by mail scanners don't count).
+function markSeen() {
+  if (state.seen) return;
+  state.seen = true;
+  api('signer.seen', { token, client: state.client }).catch(() => { state.seen = false; });
+}
+
 async function showDoc() {
+  markSeen();
   const env = state.d.envelope;
   const counter = h('span', { class: 'count', 'aria-live': 'polite' });
   const mainBtn = h('button', { class: 'btn big', onclick: onMain });

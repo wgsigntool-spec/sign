@@ -1,6 +1,6 @@
 // Project (top level) and sub-topic of a request: two text fields with suggestions from earlier requests.
 // The sub-topic suggestions follow the chosen project.
-import { h, clear } from './util.js?v=c608926b';
+import { h, clear } from './util.js?v=e24cfb50';
 
 let seq = 0;
 export function labelFields(st, dir) {

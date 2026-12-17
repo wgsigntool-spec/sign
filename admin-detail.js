@@ -1,14 +1,15 @@
 // One envelope: who signed, links to share, reminders, downloads and history.
-import { api } from './api.js?v=c608926b';
-import { h, clear, spinner, toast, copyText, downloadBytes, b64ToBytes, avatar } from './util.js?v=c608926b';
-import { fmtDateTime, whatsappLink, errorText } from './format.js?v=c608926b';
-import { icon } from './icons.js?v=c608926b';
-import { confirmModal, promptModal, modal } from './modal.js?v=c608926b';
-import { contactNameField } from './admin-contactfield.js?v=c608926b';
-import { labelFields } from './admin-labels.js?v=c608926b';
-import { normName } from './admin-detect.js?v=c608926b';
-import { APP_URL } from './config.js?v=c608926b';
-import { STATUS, SIGNER_STATUS, pill, onError, go, onLeave, reminderSelect } from './admin-common.js?v=c608926b';
+import { api } from './api.js?v=e24cfb50';
+import { h, clear, spinner, toast, copyText, downloadBytes, b64ToBytes, avatar } from './util.js?v=e24cfb50';
+import { fmtDateTime, whatsappLink, errorText } from './format.js?v=e24cfb50';
+import { icon } from './icons.js?v=e24cfb50';
+import { confirmModal, promptModal, modal } from './modal.js?v=e24cfb50';
+import { contactNameField } from './admin-contactfield.js?v=e24cfb50';
+import { labelFields } from './admin-labels.js?v=e24cfb50';
+import { shareEditor } from './admin-share.js?v=e24cfb50';
+import { normName } from './admin-detect.js?v=e24cfb50';
+import { APP_URL } from './config.js?v=e24cfb50';
+import { STATUS, SIGNER_STATUS, pill, onError, go, onLeave, reminderSelect, can, me, LEVEL_NAME } from './admin-common.js?v=e24cfb50';
 
 const EVENT = {
   created: 'הבקשה נוצרה', emailed: 'נשלח מייל אל', opened: 'נפתח על ידי', signed: 'חתם/ה:', declined: 'סירב/ה:', all_signed: 'כל הצדדים חתמו',
@@ -16,6 +17,7 @@ const EVENT = {
   reminded: 'נשלחה תזכורת אוטומטית אל', reminder_set: 'תדירות התזכורות עודכנה',
   final_notice: 'נשלחה הודעה על חתימה סופית אל', final_ready: 'המסמך עבר לחתימה הסופית של', final_waiting: 'החתימה הסופית ממתינה לחותמים החדשים:',
   signer_removed: 'הוסר/ה מהחותמים:', signer_replaced: 'הוחלף/ה חותם/ת:', signer_added: 'נוסף/ה חותם/ת:',
+  final_sent: 'המסמך החתום נשלח אל', final_send_failed: 'המסמך החתום לא נשלח אל', shares_set: 'השיתוף עודכן',
 };
 
 export async function renderDetail(main, id) {
@@ -36,7 +38,9 @@ export async function renderDetail(main, id) {
 }
 
 function paint(main, env, settings, fresh, reload) {
-  const active = env.status === 'pending';
+  const canEdit = can(env.access || 'full', 'edit');
+  const canFull = can(env.access || 'full', 'full');
+  const active = env.status === 'pending' && canEdit;
   const nameOf = (sid) => (env.signers.find((s) => s.id === sid) || {}).name || '';
   const act = async (fn, okMsg) => { try { await fn(); if (okMsg) toast(okMsg, 'ok'); await reload(); } catch (e) { onError(e); } };
 
@@ -53,19 +57,22 @@ function paint(main, env, settings, fresh, reload) {
       h('div', { class: 'row' }, h('h1', { text: env.title }), pill(STATUS, env.status)),
       h('div', { class: 'row', style: { gap: '.5rem' } },
         h('p', { class: 'small muted', text: `נשלח ב-${fmtDateTime(env.createdAt)} · ${env.pageCount} עמודים` + (env.completedAt ? ` · נחתם ב-${fmtDateTime(env.completedAt)}` : '') }),
-        h('button', { class: 'labels-btn', type: 'button', title: 'שינוי פרויקט ותת-נושא', 'aria-label': 'שינוי פרויקט ותת-נושא', onclick: () => editLabels(env, act) },
+        canEdit ? h('button', { class: 'labels-btn', type: 'button', title: 'שינוי פרויקט ותת-נושא', 'aria-label': 'שינוי פרויקט ותת-נושא', onclick: () => editLabels(env, act) },
           h('span', { class: 'chip-tag as-btn prj' }, icon('folder'), env.project || 'הוספת פרויקט'),
-          h('span', { class: 'chip-tag as-btn' }, icon('tag'), env.category || 'הוספת תת-נושא')))),
+          h('span', { class: 'chip-tag as-btn' }, icon('tag'), env.category || 'הוספת תת-נושא'))
+          : h('span', { class: 'labels-btn' }, env.project ? h('span', { class: 'chip-tag prj' }, icon('folder'), env.project) : null, env.category ? h('span', { class: 'chip-tag' }, icon('tag'), env.category) : null),
+        env.access && env.access !== 'full' ? h('span', { class: 'chip-tag shared' }, icon('users'), `שותף איתך (${LEVEL_NAME[env.access]}) · ${env.owner.name}`) : null)),
     h('span', { class: 'spacer' }),
     h('div', { class: 'row' },
       env.hasFinal ? h('button', { class: 'btn', onclick: () => download('final') }, icon('download'), 'הורדת המסמך החתום') : null,
+      env.hasAudit ? h('button', { class: 'btn secondary', onclick: () => download('audit') }, icon('shield'), 'דף אימות החתימות') : null,
       h('button', { class: 'btn secondary', onclick: () => download('original') }, icon('doc'), 'המסמך המקורי')));
 
   const notices = [];
   if (fresh) notices.push(h('div', { class: 'notice ok', text: 'הבקשה נוצרה. שלחו לכל חותם את הקישור האישי שלו (מי שיש לו מייל כבר קיבל אותו).' }));
   if (env.status === 'completing') notices.push(h('div', { class: 'notice', text: 'כל הצדדים חתמו. הקובץ החתום נבנה עכשיו ויישלח במייל בדקות הקרובות.' }));
   if (env.status === 'failed') notices.push(h('div', { class: 'notice bad row' }, h('span', { text: 'לא הצלחנו להכין את הקובץ החתום. כל החתימות שמורות.' }),
-    h('button', { class: 'btn secondary', onclick: () => act(() => api('admin.recompose', { id: env.id }), 'ננסה שוב בעוד רגע') }, icon('refresh'), 'ניסיון נוסף')));
+    canEdit ? h('button', { class: 'btn secondary', onclick: () => act(() => api('admin.recompose', { id: env.id }), 'ננסה שוב בעוד רגע') }, icon('refresh'), 'ניסיון נוסף') : null));
   if (env.status === 'declined') notices.push(h('div', { class: 'notice bad', text: 'אחד החותמים סירב לחתום, והבקשה נעצרה. אפשר להחליף אותו במישהו אחר או להסיר אותו, והסבב ימשיך. אפשר גם ליצור בקשה חדשה עם מסמך מתוקן.' }));
 
   const signersPanel = h('section', { class: 'panel', 'aria-labelledby': 'h-signers' },
@@ -74,7 +81,7 @@ function paint(main, env, settings, fresh, reload) {
         ? h('button', { class: 'btn secondary sm', onclick: () => act(async () => { const r = await api('admin.remindAll', { id: env.id, appUrl: APP_URL }); toast(`נשלחו ${r.sent} תזכורות`, 'ok'); }) }, icon('bell'), 'תזכורת לכל מי שלא חתם')
         : null,
       active && env.signers.length < 25 ? h('a', { class: 'btn secondary sm', href: `#/env/${env.id}/add` }, icon('plus'), 'הוספת חותמים') : null),
-    h('div', {}, env.signers.map((s) => signerCard(env, s, settings, active, act))));
+    h('div', {}, env.signers.map((s) => signerCard(env, s, settings, active, act, canEdit))));
 
   const side = h('div', { class: 'stack' });
   if (active) {
@@ -85,13 +92,14 @@ function paint(main, env, settings, fresh, reload) {
       h('div', { class: 'row' }, sel, h('button', { class: 'btn secondary', text: 'שמירה',
         onclick: () => act(() => api('admin.setReminder', { id: env.id, reminderDays: Number(sel.value) }), 'התדירות נשמרה') }))));
   }
-  const rp = recipientsPanel(env, settings, act);
+  const rp = canEdit ? recipientsPanel(env, settings, act) : null;
   if (rp) side.append(rp);
+  side.append(sharesPanel(env, act, canFull));
   side.append(h('section', { class: 'panel stack-sm' },
     h('h2', { text: 'היסטוריה' }),
     h('ol', { class: 'timeline' }, env.events.slice().reverse().map((ev) => h('li', {},
       h('time', { text: fmtDateTime(ev.t) }),
-      h('span', { text: (EVENT[ev.type] || ev.type) + (ev.signerId ? ' ' + nameOf(ev.signerId) : '') + (ev.type === 'declined' && ev.info ? ` (${ev.info})` : '') + (ev.type === 'signer_removed' || ev.type === 'signer_replaced' ? ' ' + (ev.info || '') : '') }))))));
+      h('span', { text: (EVENT[ev.type] || ev.type) + (ev.signerId ? ' ' + nameOf(ev.signerId) : '') + (ev.type === 'declined' && ev.info ? ` (${ev.info})` : '') + (['signer_removed', 'signer_replaced', 'final_sent', 'final_send_failed'].includes(ev.type) ? ' ' + (ev.info || '') : '') }))))));
   const danger = h('section', { class: 'row' },
     ['pending', 'declined'].includes(env.status) ? h('button', { class: 'btn danger', onclick: async () => {
       if (await confirmModal('ביטול הבקשה', 'הקישורים יפסיקו לעבוד, ואי אפשר יהיה לחתום. המסמך יישאר ברשימה.', 'ביטול הבקשה', 'danger')) act(() => api('admin.cancel', { id: env.id }), 'הבקשה בוטלה');
@@ -101,7 +109,7 @@ function paint(main, env, settings, fresh, reload) {
         try { await api('admin.remove', { id: env.id }); toast('המסמך נמחק', 'ok'); go('#/'); } catch (e) { onError(e); }
       }
     } }, icon('trash'), 'מחיקה'));
-  side.append(danger);
+  if (canFull) side.append(danger);
 
   clear(main).append(head, ...notices.map((n) => h('div', { style: { marginBottom: '1rem' } }, n)),
     h('div', { class: 'detail-grid' }, signersPanel, side));
@@ -120,7 +128,7 @@ function recipientsPanel(env, settings, act) {
     items.push({ kind, value, cb });
     rows.append(h('label', { class: 'check' }, cb, h('span', { class: 'rcpt' }, label ? h('b', { text: label }) : null, ltr ? h('span', { class: 'ltr muted', text: ltr }) : null)));
   };
-  add('owner', true, 'אליך', r.owner, settings.notifyEmail);
+  add('owner', true, env.owner && env.owner.id === me.user.id ? 'אליך' : 'בעל/ת הבקשה', r.owner, env.owner ? env.owner.email : settings.notifyEmail);
   (r.cc || []).forEach((e) => add('cc', e, '', true, e));
   env.signers.filter((s) => s.email && !(s.role === 'final' && s.pairedWith)).forEach((s) => add('signer', s.id, s.name, (r.signerIds || []).includes(s.id), s.email));
   const extra = h('input', { class: 'input ltr', type: 'email', placeholder: 'כתובת נוספת', 'aria-label': 'כתובת מייל נוספת' });
@@ -132,7 +140,10 @@ function recipientsPanel(env, settings, act) {
     items[items.length - 1].cb.checked = true;
     extra.value = '';
   } });
+  const audit = h('input', { type: 'checkbox' });
+  audit.checked = !!env.includeAudit;
   const collect = () => ({
+    includeAudit: audit.checked,
     owner: items.some((i) => i.kind === 'owner' && i.cb.checked),
     cc: items.filter((i) => i.kind === 'cc' && i.cb.checked).map((i) => i.value),
     signerIds: items.filter((i) => i.kind === 'signer' && i.cb.checked).map((i) => i.value),
@@ -141,7 +152,10 @@ function recipientsPanel(env, settings, act) {
     ? h('button', { class: 'btn sm', type: 'button', onclick: () => {
       const c = collect();
       if (!c.owner && !c.cc.length && !c.signerIds.length) return toast('צריך לסמן לפחות נמען אחד', 'error');
-      act(async () => { const res = await api('admin.resendFinal', { id: env.id, ...c }); toast(`המסמך החתום נשלח (${res.sent})`, 'ok'); });
+      act(async () => {
+        const res = await api('admin.resendFinal', { id: env.id, ...c });
+        toast(res.failed && res.failed.length ? `נשלח אל ${res.sent}. לא נשלח אל: ${res.failed.join(', ')}` : `המסמך החתום נשלח (${res.sent})`, res.failed && res.failed.length ? 'error' : 'ok');
+      });
     } }, icon('mail'), 'שליחה עכשיו')
     : h('button', { class: 'btn sm', type: 'button', text: 'שמירה', onclick: () => act(() => api('admin.setRecipients', { id: env.id, ...collect() }), 'הנמענים נשמרו') });
   return h('section', { class: 'panel stack-sm' },
@@ -149,7 +163,26 @@ function recipientsPanel(env, settings, act) {
     h('p', { class: 'small muted', text: done ? 'המסמך כבר נשלח. אפשר לסמן נמענים ולשלוח להם עותק נוסף.' : 'המסמך יישלח לנבחרים אחרי שהאחרון יחתום. אפשר לשנות עד אז.' }),
     rows,
     h('div', { class: 'row', style: { gap: '.5rem' } }, extra, addBtn),
+    h('label', { class: 'check', style: { marginTop: '.4rem' } }, audit, h('span', { text: 'לצרף גם את דף אימות החתימות, כקובץ נפרד' })),
     h('div', {}, save));
+}
+
+function sharesPanel(env, act, canFull) {
+  const shares = (env.shares || []).map((x) => ({ userId: x.userId, level: x.level }));
+  const panel = h('section', { class: 'panel stack-sm' },
+    h('h2', { text: 'מי עוד רואה את הבקשה' }),
+    h('p', { class: 'small muted' }, 'בעלים: ', h('strong', { text: env.owner.name || env.owner.email }), ' ', h('span', { class: 'ltr', text: env.owner.email || '' }), '. מנהלי המערכת רואים את כל הבקשות.'));
+  const slot = h('div', {}, spinner());
+  panel.append(slot);
+  const save = h('button', { class: 'btn sm', type: 'button', hidden: true, text: 'שמירת השיתוף', onclick: () => act(() => api('admin.setShares', { id: env.id, shares }), 'השיתוף נשמר') });
+  api('user.directory').then((r) => {
+    const users = r.users.concat((env.shares || []).filter((x) => !r.users.some((u) => u.id === x.userId)).map((x) => ({ id: x.userId, name: x.name, email: x.email })));
+    clear(slot).append(shareEditor({ users, ownerId: env.ownerId, shares, editable: canFull, onChange: () => { save.hidden = false; } }));
+  }).catch(() => {
+    clear(slot).append(shareEditor({ users: (env.shares || []).map((x) => ({ id: x.userId, name: x.name, email: x.email })), ownerId: env.ownerId, shares, editable: false, onChange: () => {} }));
+  });
+  if (canFull) panel.append(h('div', {}, save));
+  return panel;
 }
 
 async function editLabels(env, act) {
@@ -218,9 +251,9 @@ async function removeSigner(env, s, act) {
   act(() => api('admin.removeSigner', { id: env.id, signerId: s.id, notify: !!told && notify.checked }), `${s.name} הוסר/ה מהבקשה`);
 }
 
-function signerCard(env, s, settings, active, act) {
+function signerCard(env, s, settings, active, act, canEdit) {
   const open = active && (s.status === 'pending' || s.status === 'opened');
-  const changeable = (active && s.status !== 'signed') || (env.status === 'declined' && s.status === 'declined');
+  const changeable = (active && s.status !== 'signed') || (canEdit && env.status === 'declined' && s.status === 'declined');
   const canRemove = changeable && env.signers.length > 1 && (s.role === 'final' || env.signers.some((x) => x.id !== s.id && x.role !== 'final'));
   const whenText = s.status === 'signed' ? `חתם/ה ב-${fmtDateTime(s.signedAt)}`
     : s.status === 'declined' ? `סירב/ה ב-${fmtDateTime(s.declinedAt)}` + (s.declineReason ? `: ${s.declineReason}` : '')

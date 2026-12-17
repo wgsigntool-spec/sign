@@ -1,11 +1,11 @@
 // All requests: search, filter by project, sub-topic and status, quick actions per row (remind, cancel, delete).
-import { api } from './api.js?v=c608926b';
-import { h, clear, spinner, avatar, toast } from './util.js?v=c608926b';
-import { fmtDateTime, errorText } from './format.js?v=c608926b';
-import { icon } from './icons.js?v=c608926b';
-import { confirmModal } from './modal.js?v=c608926b';
-import { APP_URL } from './config.js?v=c608926b';
-import { STATUS, pill, onError, onLeave, SIGNER_COLORS } from './admin-common.js?v=c608926b';
+import { api } from './api.js?v=e24cfb50';
+import { h, clear, spinner, avatar, toast } from './util.js?v=e24cfb50';
+import { fmtDateTime, errorText } from './format.js?v=e24cfb50';
+import { icon } from './icons.js?v=e24cfb50';
+import { confirmModal } from './modal.js?v=e24cfb50';
+import { APP_URL } from './config.js?v=e24cfb50';
+import { STATUS, pill, onError, onLeave, SIGNER_COLORS, can } from './admin-common.js?v=e24cfb50';
 
 const FILTERS = [['all', 'הכול'], ['pending', 'ממתינים'], ['completed', 'נחתמו'], ['other', 'בוטלו או סורבו']];
 const STATUS_MATCH = {
@@ -45,18 +45,20 @@ export async function renderList(main) {
   function rowActions(e) {
     const acts = [];
     const waiting = e.signers.filter((s) => s.status === 'pending' || s.status === 'opened');
-    if (e.status === 'pending' && waiting.length) {
+    const canEdit = can(e.access || 'full', 'edit');
+    const canFull = can(e.access || 'full', 'full');
+    if (e.status === 'pending' && waiting.length && canEdit) {
       acts.push(h('button', { class: 'btn ghost sm', type: 'button', title: 'תזכורת במייל לכל מי שלא חתם', onclick: () => act(async () => {
         const r = await api('admin.remindAll', { id: e.id, appUrl: APP_URL });
         toast(r.sent ? `נשלחו ${r.sent} תזכורות` + (r.noEmail ? ` · ל-${r.noEmail} אין מייל, אפשר לשלוח להם בוואטסאפ מתוך הבקשה` : '') : 'לאף אחד מהממתינים אין מייל. אפשר לשלוח בוואטסאפ מתוך הבקשה.', r.sent ? 'ok' : 'info');
       }) }, icon('bell'), h('span', { text: 'תזכורת' })));
     }
-    if (['pending', 'declined'].includes(e.status)) {
+    if (['pending', 'declined'].includes(e.status) && canFull) {
       acts.push(h('button', { class: 'btn ghost sm', type: 'button', title: 'ביטול הבקשה', onclick: async () => {
         if (await confirmModal('ביטול הבקשה', `"${e.title}": הקישורים יפסיקו לעבוד ואי אפשר יהיה לחתום. הבקשה תישאר ברשימה.`, 'ביטול הבקשה', 'danger')) act(async () => { await api('admin.cancel', { id: e.id }); toast('הבקשה בוטלה', 'ok'); });
       } }, icon('ban'), h('span', { text: 'ביטול' })));
     }
-    acts.push(h('button', { class: 'btn ghost sm danger-text', type: 'button', title: 'מחיקה', onclick: async () => {
+    if (canFull) acts.push(h('button', { class: 'btn ghost sm danger-text', type: 'button', title: 'מחיקה', onclick: async () => {
       if (await confirmModal('מחיקת הבקשה', `"${e.title}" והקבצים שלה יועברו לאשפה ב-Google Drive, והקישורים יפסיקו לעבוד.`, 'מחיקה', 'danger')) act(async () => { await api('admin.remove', { id: e.id }); toast('הבקשה נמחקה', 'ok'); });
     } }, icon('trash'), h('span', { text: 'מחיקה' })));
     return h('div', { class: 'acts' }, acts);
@@ -73,7 +75,8 @@ export async function renderList(main) {
       h('div', { class: 'stack-sm main' },
         h('div', { class: 'row', style: { gap: '.4rem' } }, h('span', { class: 't', text: e.title }),
           e.project ? h('span', { class: 'chip-tag prj' }, icon('folder'), e.project) : null,
-          e.category ? h('span', { class: 'chip-tag' }, icon('tag'), e.category) : null),
+          e.category ? h('span', { class: 'chip-tag' }, icon('tag'), e.category) : null,
+          e.mine === false && e.ownerName ? h('span', { class: 'chip-tag shared' }, icon('users'), e.ownerName) : null),
         h('div', { class: 'who' },
           h('span', { class: 'avatars' }, e.signers.slice(0, 8).map((s, i) => avatar(s.name, SIGNER_COLORS[i % SIGNER_COLORS.length], { small: true, status: s.status })),
             e.signers.length > 8 ? h('span', { class: 'avatar sm more', text: '+' + (e.signers.length - 8) }) : null),

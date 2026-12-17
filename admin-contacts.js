@@ -1,11 +1,11 @@
 // Contacts and groups: everyone who ever signed is saved here; groups are reusable signer lists with an optional field template.
-import { api } from './api.js?v=c608926b';
-import { h, clear, spinner, avatar, toast } from './util.js?v=c608926b';
-import { icon } from './icons.js?v=c608926b';
-import { modal, confirmModal } from './modal.js?v=c608926b';
-import { onError } from './admin-common.js?v=c608926b';
-import { contactNameField } from './admin-contactfield.js?v=c608926b';
-import { normName } from './admin-detect.js?v=c608926b';
+import { api } from './api.js?v=e24cfb50';
+import { h, clear, spinner, avatar, toast } from './util.js?v=e24cfb50';
+import { icon } from './icons.js?v=e24cfb50';
+import { modal, confirmModal } from './modal.js?v=e24cfb50';
+import { onError } from './admin-common.js?v=e24cfb50';
+import { contactNameField } from './admin-contactfield.js?v=e24cfb50';
+import { normName } from './admin-detect.js?v=e24cfb50';
 
 const ROLES = [['regular', 'חותם/ת'], ['also', 'חותם/ת + חתימה סופית'], ['only', 'רק חתימה סופית']];
 const ROLE_NOTE = { also: 'חותם/ת + חתימה סופית', only: 'חתימה סופית' };

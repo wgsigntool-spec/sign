@@ -1,19 +1,20 @@
 // New signing request in four steps: document, signers, fields, sending.
 // Signers have a stable local key and a role: regular, also (regular + final release signature) or only (final only).
 // Fields point at a person by key + fin (final signature or not); the editor gets a flat "people" list and indexes.
-import { api } from './api.js?v=c608926b';
-import { h, clear, toast, bytesToB64, spinner, avatar } from './util.js?v=c608926b';
-import { errorText } from './format.js?v=c608926b';
-import { icon } from './icons.js?v=c608926b';
-import { promptModal, modal } from './modal.js?v=c608926b';
-import { openPdf, pageSizes } from './pdfview.js?v=c608926b';
-import { APP_URL } from './config.js?v=c608926b';
-import { SIGNER_COLORS, FIELD_LABEL, onError, go, onLeave, reminderSelect } from './admin-common.js?v=c608926b';
-import { renderEditor, newLid } from './admin-editor.js?v=c608926b';
-import { appendSignaturePages } from './admin-sigpage.js?v=c608926b';
-import { detectSignatureBoxes, normName } from './admin-detect.js?v=c608926b';
-import { contactNameField } from './admin-contactfield.js?v=c608926b';
-import { labelFields } from './admin-labels.js?v=c608926b';
+import { api } from './api.js?v=e24cfb50';
+import { h, clear, toast, bytesToB64, spinner, avatar } from './util.js?v=e24cfb50';
+import { errorText } from './format.js?v=e24cfb50';
+import { icon } from './icons.js?v=e24cfb50';
+import { promptModal, modal } from './modal.js?v=e24cfb50';
+import { openPdf, pageSizes } from './pdfview.js?v=e24cfb50';
+import { APP_URL } from './config.js?v=e24cfb50';
+import { SIGNER_COLORS, FIELD_LABEL, onError, go, onLeave, reminderSelect, me } from './admin-common.js?v=e24cfb50';
+import { renderEditor, newLid } from './admin-editor.js?v=e24cfb50';
+import { appendSignaturePages } from './admin-sigpage.js?v=e24cfb50';
+import { detectSignatureBoxes, normName } from './admin-detect.js?v=e24cfb50';
+import { contactNameField } from './admin-contactfield.js?v=e24cfb50';
+import { labelFields } from './admin-labels.js?v=e24cfb50';
+import { shareEditor } from './admin-share.js?v=e24cfb50';
 
 const MAX_BYTES = 15 * 1024 * 1024;
 const MAX_PEOPLE = 25;
@@ -27,16 +28,18 @@ const person = (o = {}) => ({ key: newKey(), name: '', email: '', phone: '', rol
 export async function renderWizard(main) {
   let settings = { defaultReminderDays: 2 };
   let dir = { contacts: [], groups: [], categories: [] };
+  let colleagues = [];
   try {
-    const [a, b] = await Promise.all([api('admin.getSettings'), api('admin.directory')]);
+    const [a, b, c] = await Promise.all([api('admin.getSettings'), api('admin.directory'), api('user.directory').catch(() => ({ users: [] }))]);
     settings = a.settings;
     dir = b;
+    colleagues = c.users;
   } catch (e) { return onError(e); }
   const st = {
     step: 0, file: null, bytes: null, pdf: null, pages: [], title: '', message: '', category: '', project: '',
     signers: [person()], fields: [], currentSigner: 0,
     sendEmails: true, reminderDays: settings.defaultReminderDays ?? 2, ccEmails: '',
-    groupId: null, templateApplied: false, placement: 'free',
+    groupId: null, templateApplied: false, placement: 'free', shares: [],
   };
   const keyByName = (name) => { const sg = st.signers.find((x) => normName(x.name) && normName(x.name) === normName(name)); return sg ? sg.key : null; };
   const byKey = (k) => st.signers.find((x) => x.key === k);
@@ -338,6 +341,9 @@ export async function renderWizard(main) {
     send.addEventListener('change', () => { st.sendEmails = send.checked; });
     const rem = reminderSelect(st.reminderDays);
     rem.addEventListener('change', () => { st.reminderDays = Number(rem.value); });
+    const withAudit = h('input', { type: 'checkbox' });
+    withAudit.checked = !!st.includeAudit;
+    withAudit.addEventListener('change', () => { st.includeAudit = withAudit.checked; });
     const toSigners = h('input', { type: 'checkbox' });
     toSigners.checked = st.copyToSigners ?? !!settings.copyToSigners;
     toSigners.addEventListener('change', () => { st.copyToSigners = toSigners.checked; });
@@ -381,7 +387,7 @@ export async function renderWizard(main) {
           signers: payloadSigners,
           fields: st.fields.map(({ key, fin, type, page, x, y, w, h: hh, required }) => ({ signer: list.findIndex((p) => p.key === key && p.fin === !!fin), type, page, x, y, w, h: hh, required })),
           sendEmails: st.sendEmails, reminderDays: st.reminderDays, ccEmails: ccList, appUrl: APP_URL, copyToSigners: toSigners.checked,
-          category: st.category.trim(), project: st.project.trim(), freePlacement: st.placement === 'free',
+          category: st.category.trim(), project: st.project.trim(), freePlacement: st.placement === 'free', includeAudit: !!st.includeAudit, shares: st.shares,
         });
         const failed = r.envelope.signers.filter((x) => x.emailError);
         if (failed.length) toast(failed.some((x) => x.emailError === 'QUOTA') ? errorText('QUOTA') : 'חלק מהמיילים לא נשלחו. אפשר לשלוח שוב ממסך המסמך.', 'error');
@@ -412,6 +418,9 @@ export async function renderWizard(main) {
       h('label', { class: 'field' }, h('span', { text: 'לשלוח את המסמך החתום גם אל (לא חובה)' }), cc,
         h('span', { class: 'hint' }, 'המסמך החתום נשלח אליך (', h('span', { class: 'ltr', text: settings.notifyEmail }), ') ולכתובות שתוסיף, עד 5, מופרדות בפסיק. אפשר לשנות גם במהלך הסבב.')),
       withEmail ? h('label', { class: 'check' }, toSigners, h('span', { text: 'לשלוח עותק של המסמך החתום גם לחותמים שיש להם מייל' })) : null,
+      h('label', { class: 'check' }, withAudit, h('span', { text: 'לצרף למייל גם את דף אימות החתימות, כקובץ נפרד (הדף נשמר במערכת בכל מקרה)' })),
+      colleagues.length > 1 ? h('div', { class: 'stack-sm', style: { marginTop: '.5rem' } }, h('strong', { text: 'שיתוף עם משתמשים נוספים (לא חובה)' }),
+        shareEditor({ users: colleagues, ownerId: me.user && me.user.id, shares: st.shares, editable: true, onChange: () => {} })) : null,
       h('div', { class: 'row', style: { marginTop: '.5rem' } }, btn, h('button', { class: 'btn secondary', type: 'button', text: 'חזרה', onclick: () => { st.step = 2; render(); } }))));
   }
 
