@@ -1,21 +1,21 @@
-import { t, lang as uiLang, personLangSelect } from './i18n.js?v=bf5b4f53';
+import { t, lang as uiLang, personLangSelect } from './i18n.js?v=b890d5f6';
 // New signing request in four steps: document, signers, fields, sending.
 // Signers have a stable local key and a role: regular, also (regular + final release signature) or only (final only).
 // Fields point at a person by key + fin (final signature or not); the editor gets a flat "people" list and indexes.
-import { api } from './api.js?v=bf5b4f53';
-import { h, clear, toast, bytesToB64, spinner, avatar } from './util.js?v=bf5b4f53';
-import { errorText } from './format.js?v=bf5b4f53';
-import { icon } from './icons.js?v=bf5b4f53';
-import { promptModal, modal } from './modal.js?v=bf5b4f53';
-import { openPdf, pageSizes } from './pdfview.js?v=bf5b4f53';
-import { APP_URL } from './config.js?v=bf5b4f53';
-import { SIGNER_COLORS, FIELD_LABEL, onError, go, onLeave, reminderSelect, me } from './admin-common.js?v=bf5b4f53';
-import { renderEditor, newLid } from './admin-editor.js?v=bf5b4f53';
-import { appendSignaturePages } from './admin-sigpage.js?v=bf5b4f53';
-import { detectSignatureBoxes, normName } from './admin-detect.js?v=bf5b4f53';
-import { contactNameField } from './admin-contactfield.js?v=bf5b4f53';
-import { labelFields } from './admin-labels.js?v=bf5b4f53';
-import { shareEditor } from './admin-share.js?v=bf5b4f53';
+import { api } from './api.js?v=b890d5f6';
+import { h, clear, toast, bytesToB64, spinner, avatar } from './util.js?v=b890d5f6';
+import { errorText } from './format.js?v=b890d5f6';
+import { icon } from './icons.js?v=b890d5f6';
+import { promptModal, modal } from './modal.js?v=b890d5f6';
+import { openPdf, pageSizes } from './pdfview.js?v=b890d5f6';
+import { APP_URL } from './config.js?v=b890d5f6';
+import { SIGNER_COLORS, FIELD_LABEL, onError, go, onLeave, reminderSelect, me } from './admin-common.js?v=b890d5f6';
+import { renderEditor, newLid } from './admin-editor.js?v=b890d5f6';
+import { appendSignaturePages } from './admin-sigpage.js?v=b890d5f6';
+import { detectSignatureBoxes, normName } from './admin-detect.js?v=b890d5f6';
+import { contactNameField } from './admin-contactfield.js?v=b890d5f6';
+import { labelFields } from './admin-labels.js?v=b890d5f6';
+import { shareEditor } from './admin-share.js?v=b890d5f6';
 
 const MAX_BYTES = 15 * 1024 * 1024;
 const MAX_PEOPLE = 25;

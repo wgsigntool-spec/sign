@@ -1,6 +1,6 @@
-import { t } from './i18n.js?v=bf5b4f53';
+import { t } from './i18n.js?v=b890d5f6';
 // Promise-based dialogs built on <dialog>.
-import { h } from './util.js?v=bf5b4f53';
+import { h } from './util.js?v=b890d5f6';
 
 export function modal({ title, body = [], actions = [], className = '' }) {
   return new Promise((resolve) => {

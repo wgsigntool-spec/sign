@@ -1,10 +1,10 @@
-import { t, setLang, langSelect } from './i18n.js?v=bf5b4f53';
+import { t, setLang, langSelect } from './i18n.js?v=b890d5f6';
 // Sign-in with email and password, first-time setup with the setup code, "forgot password",
 // and the page an invite or reset link opens (#/invite/<token>) to choose a password.
-import { api, session } from './api.js?v=bf5b4f53';
-import { h, clear, spinner } from './util.js?v=bf5b4f53';
-import { errorText } from './format.js?v=bf5b4f53';
-import { icon } from './icons.js?v=bf5b4f53';
+import { api, session } from './api.js?v=b890d5f6';
+import { h, clear, spinner } from './util.js?v=b890d5f6';
+import { errorText } from './format.js?v=b890d5f6';
+import { icon } from './icons.js?v=b890d5f6';
 
 const EMAIL_KEY = 'esign.email';
 const lastEmail = () => { try { return localStorage.getItem(EMAIL_KEY) || ''; } catch { return ''; } };

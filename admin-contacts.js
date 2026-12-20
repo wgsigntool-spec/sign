@@ -1,12 +1,12 @@
-import { t, lang as uiLang, langInfo, personLangSelect } from './i18n.js?v=bf5b4f53';
+import { t, lang as uiLang, langInfo, personLangSelect } from './i18n.js?v=b890d5f6';
 // Contacts and groups: everyone who ever signed is saved here; groups are reusable signer lists with an optional field template.
-import { api } from './api.js?v=bf5b4f53';
-import { h, clear, spinner, avatar, toast } from './util.js?v=bf5b4f53';
-import { icon } from './icons.js?v=bf5b4f53';
-import { modal, confirmModal } from './modal.js?v=bf5b4f53';
-import { onError } from './admin-common.js?v=bf5b4f53';
-import { contactNameField } from './admin-contactfield.js?v=bf5b4f53';
-import { normName } from './admin-detect.js?v=bf5b4f53';
+import { api } from './api.js?v=b890d5f6';
+import { h, clear, spinner, avatar, toast } from './util.js?v=b890d5f6';
+import { icon } from './icons.js?v=b890d5f6';
+import { modal, confirmModal } from './modal.js?v=b890d5f6';
+import { onError } from './admin-common.js?v=b890d5f6';
+import { contactNameField } from './admin-contactfield.js?v=b890d5f6';
+import { normName } from './admin-detect.js?v=b890d5f6';
 
 const ROLES = [['regular', t("חותם/ת")], ['also', t("חותם/ת + חתימה סופית")], ['only', t("רק חתימה סופית")]];
 const ROLE_NOTE = { also: t("חותם/ת + חתימה סופית"), only: t("חתימה סופית") };

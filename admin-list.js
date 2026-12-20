@@ -1,12 +1,12 @@
-import { t } from './i18n.js?v=bf5b4f53';
+import { t } from './i18n.js?v=b890d5f6';
 // All requests: search, filter by project, sub-topic and status, quick actions per row (remind, cancel, delete).
-import { api } from './api.js?v=bf5b4f53';
-import { h, clear, spinner, avatar, toast } from './util.js?v=bf5b4f53';
-import { fmtDateTime, errorText } from './format.js?v=bf5b4f53';
-import { icon } from './icons.js?v=bf5b4f53';
-import { confirmModal } from './modal.js?v=bf5b4f53';
-import { APP_URL } from './config.js?v=bf5b4f53';
-import { STATUS, pill, onError, onLeave, SIGNER_COLORS, can } from './admin-common.js?v=bf5b4f53';
+import { api } from './api.js?v=b890d5f6';
+import { h, clear, spinner, avatar, toast } from './util.js?v=b890d5f6';
+import { fmtDateTime, errorText } from './format.js?v=b890d5f6';
+import { icon } from './icons.js?v=b890d5f6';
+import { confirmModal } from './modal.js?v=b890d5f6';
+import { APP_URL } from './config.js?v=b890d5f6';
+import { STATUS, pill, onError, onLeave, SIGNER_COLORS, can } from './admin-common.js?v=b890d5f6';
 
 const FILTERS = [['all', t("הכול")], ['pending', t("ממתינים")], ['completed', t("נחתמו")], ['other', t("בוטלו או סורבו")]];
 const STATUS_MATCH = {

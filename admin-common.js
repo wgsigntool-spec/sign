@@ -1,8 +1,8 @@
-import { t } from './i18n.js?v=bf5b4f53';
+import { t } from './i18n.js?v=b890d5f6';
 // Shared pieces of the admin app: navigation, error handling, status labels.
-import { session } from './api.js?v=bf5b4f53';
-import { h, toast } from './util.js?v=bf5b4f53';
-import { errorText } from './format.js?v=bf5b4f53';
+import { session } from './api.js?v=b890d5f6';
+import { h, toast } from './util.js?v=b890d5f6';
+import { errorText } from './format.js?v=b890d5f6';
 
 export const STATUS = {
   pending: [t("ממתין לחתימות"), 'warn'], completing: [t("מכין את הקובץ החתום"), ''], completed: [t("נחתם"), 'ok'],

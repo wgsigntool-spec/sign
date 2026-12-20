@@ -1,12 +1,12 @@
-import { t, lang as uiLang, personLangSelect } from './i18n.js?v=bf5b4f53';
+import { t, lang as uiLang, personLangSelect } from './i18n.js?v=b890d5f6';
 // Users (admins only): invite by email, send a new password link, change role, disable or enable.
-import { api } from './api.js?v=bf5b4f53';
-import { h, clear, spinner, avatar, toast, copyText } from './util.js?v=bf5b4f53';
-import { icon } from './icons.js?v=bf5b4f53';
-import { modal, confirmModal } from './modal.js?v=bf5b4f53';
-import { APP_URL } from './config.js?v=bf5b4f53';
-import { onError, me } from './admin-common.js?v=bf5b4f53';
-import { fmtDateTime } from './format.js?v=bf5b4f53';
+import { api } from './api.js?v=b890d5f6';
+import { h, clear, spinner, avatar, toast, copyText } from './util.js?v=b890d5f6';
+import { icon } from './icons.js?v=b890d5f6';
+import { modal, confirmModal } from './modal.js?v=b890d5f6';
+import { APP_URL } from './config.js?v=b890d5f6';
+import { onError, me } from './admin-common.js?v=b890d5f6';
+import { fmtDateTime } from './format.js?v=b890d5f6';
 
 const STATUS = { active: [t("פעיל/ה"), 'ok'], invited: [t("הוזמן/ה, טרם נכנס/ה"), 'warn'], disabled: [t("מושבת/ת"), 'mute'] };
 const isEmail = (s) => /^[^\s@,;]+@[^\s@,;]+\.[^\s@,;]+$/.test(s);

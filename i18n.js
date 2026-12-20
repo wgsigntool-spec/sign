@@ -1,6 +1,6 @@
 // Interface language. Hebrew is the source language: every UI string is written in Hebrew
 // and t() looks it up in the English or Spanish (Chile) dictionary, falling back to Hebrew.
-import { STRINGS } from './i18n-strings.js?v=bf5b4f53';
+import { STRINGS } from './i18n-strings.js?v=b890d5f6';
 
 export const LANGS = [
   { code: 'he', name: 'עברית', dir: 'rtl', locale: 'he-IL' },
@@ -83,18 +83,36 @@ export function personLangSelect(person, label) {
   return sel;
 }
 
-// A small select for switching the interface language.
+// The language switch, as language-selector guidance recommends: a globe as the visual cue, the ISO 639-1 codes
+// (HE · EN · ES) as short buttons, no flags, and each language's own name on hover and for screen readers.
+const SHORT = { he: 'HE', en: 'EN', es: 'ES' };
 export function langSelect(onPick) {
-  const sel = document.createElement('select');
-  sel.className = 'lang-select';
-  sel.setAttribute('aria-label', 'Language / שפה / Idioma');
-  for (const l of LANGS) {
-    const o = document.createElement('option');
-    o.value = l.code; o.textContent = l.name; o.selected = l.code === lang;
-    sel.append(o);
+  const box = document.createElement('div');
+  box.className = 'lang-switch';
+  box.setAttribute('role', 'group');
+  box.setAttribute('aria-label', 'שפה · Language · Idioma');
+  box.title = 'שפה · Language · Idioma';
+  const NS = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(NS, 'svg');
+  svg.setAttribute('viewBox', '0 0 24 24'); svg.setAttribute('fill', 'none'); svg.setAttribute('stroke', 'currentColor');
+  svg.setAttribute('stroke-width', '1.8'); svg.setAttribute('stroke-linecap', 'round'); svg.setAttribute('aria-hidden', 'true');
+  for (const d of ['M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18z', 'M3 12h18', 'M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z']) {
+    const path = document.createElementNS(NS, 'path'); path.setAttribute('d', d); svg.append(path);
   }
-  sel.addEventListener('change', () => (onPick ? onPick(sel.value) : setLang(sel.value)));
-  return sel;
+  box.append(svg);
+  for (const l of LANGS) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = SHORT[l.code];
+    b.title = l.name;
+    b.lang = l.code;
+    b.dataset.lang = l.code;
+    b.setAttribute('aria-label', l.name);
+    b.setAttribute('aria-pressed', String(l.code === lang));
+    b.addEventListener('click', () => { if (l.code !== lang) (onPick ? onPick(l.code) : setLang(l.code)); });
+    box.append(b);
+  }
+  return box;
 }
 
 if (typeof document !== 'undefined') applyDir();
