@@ -1,5 +1,6 @@
+import { t } from './i18n.js?v=bf5b4f53';
 // Promise-based dialogs built on <dialog>.
-import { h } from './util.js?v=e24cfb50';
+import { h } from './util.js?v=bf5b4f53';
 
 export function modal({ title, body = [], actions = [], className = '' }) {
   return new Promise((resolve) => {
@@ -35,12 +36,12 @@ export function modal({ title, body = [], actions = [], className = '' }) {
 export function confirmModal(title, text, okLabel, kind = '') {
   return modal({
     title, body: [h('p', { text })],
-    actions: [{ label: okLabel, kind, result: true }, { label: 'ביטול', kind: 'secondary', result: false }],
+    actions: [{ label: okLabel, kind, result: true }, { label: t("ביטול"), kind: 'secondary', result: false }],
   });
 }
 
 // One text input. validate(value) returns an error string or ''.
-export function promptModal({ title, label, value = '', inputmode, maxlength = 200, okLabel = 'אישור', validate, multiline }) {
+export function promptModal({ title, label, value = '', inputmode, maxlength = 200, okLabel = t("אישור"), validate, multiline }) {
   const input = multiline
     ? h('textarea', { maxlength, 'aria-label': label })
     : h('input', { type: 'text', inputmode, maxlength, autocomplete: 'off', 'aria-label': label });
@@ -56,7 +57,7 @@ export function promptModal({ title, label, value = '', inputmode, maxlength = 2
         if (msg) { err.textContent = msg; input.focus(); return undefined; }
         return v;
       } },
-      { label: 'ביטול', kind: 'secondary', result: null },
+      { label: t("ביטול"), kind: 'secondary', result: null },
     ],
   });
 }

@@ -1,6 +1,6 @@
 // Finds signature boxes in a PDF: text labelled "חתימה" (via pdf.js text), the box around it (pixel scan outward
 // from the label on a rendered page), and the name written right under the box.
-const LABEL = /חתימה|המיתח|signature/i;
+const LABEL = /חתימה|המיתח|signature|firma/i;
 const S = 2; // render scale for the pixel scan
 
 export const normName = (s) => String(s || '').replace(/[^\p{L}\p{N}/]+/gu, '').toLowerCase();

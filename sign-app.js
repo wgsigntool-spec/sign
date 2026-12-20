@@ -1,28 +1,37 @@
+import { t, lang, setLang, langSelect } from './i18n.js?v=bf5b4f53';
 // Signer page: opened from a personal link (s.html#<token>), works on a phone without any account.
-import { api } from './api.js?v=e24cfb50';
-import { h, $, clear, toast, b64ToBytes, downloadBytes, clientInfo, fetchIp, spinner, avatar } from './util.js?v=e24cfb50';
-import { errorText } from './format.js?v=e24cfb50';
-import { openPdf, layoutPages, renderInto } from './pdfview.js?v=e24cfb50';
-import { ensureFonts, textPng, checkPng, fitPng, scalePng } from './render-values.js?v=e24cfb50';
-import { promptModal, modal } from './modal.js?v=e24cfb50';
-import { openInPlace } from './sign-inplace.js?v=e24cfb50';
-import { icon } from './icons.js?v=e24cfb50';
-import { isValidIsraeliId } from './format.js?v=e24cfb50';
+import { api } from './api.js?v=bf5b4f53';
+import { h, $, clear, toast, b64ToBytes, downloadBytes, clientInfo, fetchIp, spinner, avatar } from './util.js?v=bf5b4f53';
+import { errorText } from './format.js?v=bf5b4f53';
+import { openPdf, layoutPages, renderInto } from './pdfview.js?v=bf5b4f53';
+import { ensureFonts, textPng, checkPng, fitPng, scalePng } from './render-values.js?v=bf5b4f53';
+import { promptModal, modal } from './modal.js?v=bf5b4f53';
+import { openInPlace } from './sign-inplace.js?v=bf5b4f53';
+import { icon } from './icons.js?v=bf5b4f53';
+import { isValidIsraeliId } from './format.js?v=bf5b4f53';
 
 const root = $('#app');
 const token = decodeURIComponent(location.hash.slice(1)).trim();
 const state = { d: null, pdfBytes: null, values: {}, adopted: null, client: clientInfo(), boxes: {}, sheets: [], newFields: [], placing: false };
 const subKey = 'esign.sub.' + token;
-const FLAG = { signature: 'חתמו כאן', name: 'שם מלא', date: 'תאריך', idnum: 'מספר ת״ז', text: 'מלאו כאן', checkbox: 'סמנו' };
-const EMPTY = { signature: 'לחצו לחתימה', name: 'לחצו להוספת שם', date: 'תאריך', idnum: 'לחצו להזנה', text: 'לחצו לכתיבה', checkbox: '' };
+const FLAG = { signature: t("חתמו כאן"), name: t("שם מלא"), date: t("תאריך"), idnum: t("מספר ת״ז"), text: t("מלאו כאן"), checkbox: t("סמנו") };
+const EMPTY = { signature: t("לחצו לחתימה"), name: t("לחצו להוספת שם"), date: t("תאריך"), idnum: t("לחצו להזנה"), text: t("לחצו לכתיבה"), checkbox: '' };
 
 const show = (...nodes) => { clear(root); root.append(...nodes); window.scrollTo(0, 0); };
 const bizName = () => (state.d && state.d.business.name) || '';
+const israeliId = () => lang === 'he';
 
 function brand() {
   const b = state.d && state.d.business;
-  const logo = b && typeof b.logo === 'string' && /^data:image\/(png|jpeg);base64,/.test(b.logo) ? h('img', { src: b.logo, alt: '' }) : null;
-  return h('div', { class: 's-brand' }, logo, b && b.name ? h('b', { text: b.name }) : null);
+  const own = b && typeof b.logo === 'string' && /^data:image\/(png|jpeg);base64,/.test(b.logo);
+  const logo = h('img', { src: own ? b.logo : 'ide-logo.png', alt: own ? '' : 'IDE Technologies' });
+  return h('div', { class: 's-brand' }, logo, b && b.name ? h('b', { text: b.name }) : null, h('span', { class: 'spacer' }), langSelect(pickLang));
+}
+
+// The signer's language is kept in the link (?l=), so a reload or a shared screen keeps it.
+function pickLang(code, reload = true) {
+  try { const u = new URL(location.href); u.searchParams.set('l', code); history.replaceState(null, '', u.href); } catch {}
+  setLang(code, { reload });
 }
 
 function message(kind, title, text, extra = []) {
@@ -50,22 +59,24 @@ function waves() {
 
 function showError(e) {
   const code = e && e.code;
-  const titles = { NOT_FOUND: 'הקישור לא נמצא', CANCELLED: 'הבקשה בוטלה', DECLINED: 'הבקשה נעצרה', NETWORK: 'אין חיבור', ALREADY_DONE: 'הבקשה הסתיימה' };
-  message('bad', titles[code] || 'משהו השתבש', errorText(code),
-    code === 'NETWORK' || code === 'SERVER' ? [h('button', { class: 'btn', onclick: () => location.reload(), text: 'ניסיון נוסף' })] : []);
+  const titles = { NOT_FOUND: t("הקישור לא נמצא"), CANCELLED: t("הבקשה בוטלה"), DECLINED: t("הבקשה נעצרה"), NETWORK: t("אין חיבור"), ALREADY_DONE: t("הבקשה הסתיימה") };
+  message('bad', titles[code] || t("משהו השתבש"), errorText(code),
+    code === 'NETWORK' || code === 'SERVER' ? [h('button', { class: 'btn', onclick: () => location.reload(), text: t("ניסיון נוסף") })] : []);
 }
 
 async function boot() {
-  if (!/^[a-z0-9]{10}\.[0-9a-f]{32}$/.test(token)) return message('bad', 'הקישור לא שלם', 'פתחו את הקישור המלא שקיבלתם בהודעה או במייל.');
-  show(h('div', { class: 's-wrap' }, spinner('טוען את המסמך…')));
+  if (!/^[a-z0-9]{10}\.[0-9a-f]{32}$/.test(token)) return message('bad', t("הקישור לא שלם"), t("פתחו את הקישור המלא שקיבלתם בהודעה או במייל."));
+  show(h('div', { class: 's-wrap' }, spinner(t("טוען את המסמך…"))));
   fetchIp().then((ip) => { if (ip) state.client.ip = ip; });
   try {
     const d = await api('signer.open', { token, client: state.client, withPdf: true });
     state.d = d;
+    // Links from before languages existed carry no ?l=: follow the language set for this signer.
+    if (!new URLSearchParams(location.search).has('l') && d.signer.lang && d.signer.lang !== lang) return pickLang(d.signer.lang);
     if (d.signer.status === 'waiting') return showWaiting();
     state.pdfBytes = b64ToBytes(d.pdfB64);
     state.others = Object.fromEntries((d.others || []).map((o) => [o.fieldId, o.png]));
-    document.title = d.envelope.title + ' – חתימה';
+    document.title = d.envelope.title + t(" – חתימה");
     if (d.signer.status === 'signed') return showSigned();
     showIntro();
   } catch (e) { showError(e); }
@@ -73,36 +84,36 @@ async function boot() {
 
 function showWaiting() {
   const env = state.d.envelope;
-  document.title = env.title + ' – חתימה סופית';
-  message('wait', 'המסמך עוד בסבב חתימות',
-    `הוגדרת כחותם/ת הסופי/ת לשחרור "${env.title}". כרגע ${env.signedCount} מתוך ${env.signerCount - 1} חתמו. כשכולם יחתמו יישלח אליך קישור לחתימה הסופית, ואפשר יהיה לחתום כאן.`,
-    [h('button', { class: 'btn secondary', onclick: () => location.reload() }, 'בדיקה שוב')]);
+  document.title = env.title + t(" – חתימה סופית");
+  message('wait', t("המסמך עוד בסבב חתימות"),
+    t("הוגדרת כחותם/ת הסופי/ת לשחרור \"{0}\". כרגע {1} מתוך {2} חתמו. כשכולם יחתמו יישלח אליך קישור לחתימה הסופית, ואפשר יהיה לחתום כאן.", env.title, env.signedCount, env.signerCount - 1),
+    [h('button', { class: 'btn secondary', onclick: () => location.reload() }, t("בדיקה שוב"))]);
 }
 
 function showIntro() {
   const { envelope: env, signer } = state.d;
-  const who = bizName() || 'השולח';
+  const who = bizName() || t("השולח");
   const isFinal = signer.role === 'final';
   const mine = myFields();
   const thumb = h('canvas', { 'aria-hidden': 'true' });
   show(h('div', { class: 's-wrap' },
     brand(),
     h('section', { class: 's-hero' },
-      h('p', { class: 'ask' }, icon('shield'), isFinal ? 'כל הצדדים חתמו. נשארה החתימה הסופית שלך' : `${who} מבקש/ת את חתימתך`),
+      h('p', { class: 'ask' }, icon('shield'), isFinal ? t("כל הצדדים חתמו. נשארה החתימה הסופית שלך") : t("{0} מבקש/ת את חתימתך", who)),
       h('h1', { text: env.title }),
       waves()),
     h('div', { class: 's-preview' },
       h('div', { class: 'thumb' }, thumb),
       h('div', { class: 'facts' },
-        h('span', {}, icon('pages'), h('b', { text: `${env.pages.length} ${env.pages.length === 1 ? 'עמוד' : 'עמודים'}` })),
-        state.d.signer.free ? h('span', {}, icon('pen'), 'תבחרו איפה לחתום במסמך') : h('span', {}, icon('pen'), `${mine.length} ${mine.length === 1 ? 'שדה' : 'שדות'} למילוי שלך`),
-        h('span', {}, icon('clock'), 'פחות מדקה, בלי הרשמה'))),
-    env.message ? h('div', { class: 's-msg' }, avatar(who, '#14a3b8'), h('p', { class: 'bubble', text: env.message })) : null,
-    h('p', { class: 's-for' }, icon('pen'), h('span', { text: isFinal ? `חתימה סופית לשחרור המסמך, עבור ${signer.name}` : `החתימה עבור ${signer.name}` + (env.signerCount > 1 ? ` · ${env.signerCount} חותמים במסמך, כל אחד בקישור שלו` : '') })),
-    signer.alsoFinal ? h('p', { class: 's-note' }, icon('clock'), h('span', { text: 'הוגדרת גם כחותם/ת הסופי/ת. אחרי שכל הצדדים יחתמו יישלח אליך קישור נוסף לחתימת השחרור.' })) : null,
+        h('span', {}, icon('pages'), h('b', { text: `${env.pages.length} ${env.pages.length === 1 ? t("עמוד") : t("עמודים")}` })),
+        state.d.signer.free ? h('span', {}, icon('pen'), t("תבחרו איפה לחתום במסמך")) : h('span', {}, icon('pen'), t("{0} {1} למילוי שלך", mine.length, mine.length === 1 ? t("שדה") : t("שדות"))),
+        h('span', {}, icon('clock'), t("פחות מדקה, בלי הרשמה")))),
+    env.message ? h('div', { class: 's-msg' }, avatar(who, '#0091ae'), h('p', { class: 'bubble', text: env.message })) : null,
+    h('p', { class: 's-for' }, icon('pen'), h('span', { text: isFinal ? t("חתימה סופית לשחרור המסמך, עבור {0}", signer.name) : t("החתימה עבור {0}", signer.name) + (env.signerCount > 1 ? t(" · {0} חותמים במסמך, כל אחד בקישור שלו", env.signerCount) : '') })),
+    signer.alsoFinal ? h('p', { class: 's-note' }, icon('clock'), h('span', { text: t("הוגדרת גם כחותם/ת הסופי/ת. אחרי שכל הצדדים יחתמו יישלח אליך קישור נוסף לחתימת השחרור.") })) : null,
     h('div', { class: 's-cta' }, h('div', { class: 'in' },
-      h('button', { class: 'btn big wide', onclick: showDoc }, icon('doc'), 'פתיחת המסמך'),
-      h('button', { class: 'linkbtn', text: 'אני לא מעוניין/ת לחתום', onclick: decline })))));
+      h('button', { class: 'btn big wide', onclick: showDoc }, icon('doc'), t("פתיחת המסמך")),
+      h('button', { class: 'linkbtn', text: t("אני לא מעוניין/ת לחתום"), onclick: decline })))));
   getPdf().then((pdf) => renderInto(pdf, 0, thumb, 76)).catch(() => {});
 }
 
@@ -130,21 +141,21 @@ async function showDoc() {
   const env = state.d.envelope;
   const counter = h('span', { class: 'count', 'aria-live': 'polite' });
   const mainBtn = h('button', { class: 'btn big', onclick: onMain });
-  const addBtn = h('button', { class: 'btn secondary', hidden: true, onclick: () => startPlacing() }, icon('plus'), 'חתימה');
+  const addBtn = h('button', { class: 'btn secondary', hidden: true, onclick: () => startPlacing() }, icon('plus'), t("חתימה"));
   const fill = h('i');
-  const sheets = h('div', { class: 'sheets', 'aria-label': 'דפי המסמך' });
+  const sheets = h('div', { class: 'sheets', 'aria-label': t("דפי המסמך") });
   show(
-    h('div', { class: 's-doc-top' }, h('div', { class: 'in' }, h('span', { class: 'ttl', text: env.title }), h('button', { class: 'btn ghost', onclick: decline, text: 'סירוב' })), h('div', { class: 'bar', 'aria-hidden': 'true' }, fill)),
+    h('div', { class: 's-doc-top' }, h('div', { class: 'in' }, h('span', { class: 'ttl', text: env.title }), h('button', { class: 'btn ghost', onclick: decline, text: t("סירוב") })), h('div', { class: 'bar', 'aria-hidden': 'true' }, fill)),
     h('div', { class: 's-doc' }, sheets),
     h('div', { class: 's-bar' }, h('div', { class: 'in' }, counter, addBtn, mainBtn)));
   state.ui = { counter, mainBtn, fill, addBtn };
   await ensureFonts();
   for (const f of myFields()) if (f.type === 'date' && !state.values[f.id]) setText(f, state.d.serverDate);
   let pdf;
-  try { pdf = await getPdf(); } catch (e) { return message('bad', 'לא הצלחנו להציג את המסמך', 'נסו לפתוח את הקישור שוב, או מדפדפן אחר.'); }
+  try { pdf = await getPdf(); } catch (e) { return message('bad', t("לא הצלחנו להציג את המסמך"), t("נסו לפתוח את הקישור שוב, או מדפדפן אחר.")); }
   layoutPages(pdf, env.pages, sheets, (i, s) => {
     const canvas = h('canvas');
-    const el = h('div', { class: 'sheet', 'data-page': i, style: { aspectRatio: `${s.w} / ${s.h}`, maxWidth: '820px' } }, canvas, h('span', { class: 'pno', text: `עמוד ${i + 1} מתוך ${env.pages.length}` }));
+    const el = h('div', { class: 'sheet', 'data-page': i, style: { aspectRatio: `${s.w} / ${s.h}`, maxWidth: '820px' } }, canvas, h('span', { class: 'pno', text: t("עמוד {0} מתוך {1}", i + 1, env.pages.length) }));
     env.fields.filter((f) => f.page === i).concat(state.newFields.filter((f) => f.page === i)).forEach((f) => el.append(fieldBox(f)));
     el.addEventListener('click', (e) => { if (state.placing && !e.target.closest('.fbox')) placeAt(i, el, e); });
     state.sheets[i] = el;
@@ -153,17 +164,17 @@ async function showDoc() {
   state.pdf = pdf;
   updateBar();
   setTimeout(() => {
-    if (state.d.signer.free && !state.newFields.length) toast('לחצו "הוספת חתימה" ואז במקום שבו תרצו לחתום.');
-    else if (required().sort(order).find((f) => !isFilled(f))) toast('השדות הצהובים מחכים לך. אפשר ללחוץ "לשדה הבא".');
+    if (state.d.signer.free && !state.newFields.length) toast(t("לחצו \"הוספת חתימה\" ואז במקום שבו תרצו לחתום."));
+    else if (required().sort(order).find((f) => !isFilled(f))) toast(t("השדות הצהובים מחכים לך. אפשר ללחוץ \"לשדה הבא\"."));
   }, 600);
 }
 
 // ---------- Signer chooses the place ----------
 function startPlacing() {
-  if (state.newFields.length >= 6) return toast('אפשר להוסיף עד 6 חתימות.');
+  if (state.newFields.length >= 6) return toast(t("אפשר להוסיף עד 6 חתימות."));
   state.placing = true;
   state.sheets.forEach((el) => el && el.classList.add('placing'));
-  toast('לחצו במסמך במקום שבו תרצו לחתום.');
+  toast(t("לחצו במסמך במקום שבו תרצו לחתום."));
 }
 
 function stopPlacing() {
@@ -200,9 +211,9 @@ function fieldBox(f) {
   if (!f.mine) {
     const png = state.others && state.others[f.id];
     return png ? h('div', { class: 'fbox other done', style, 'aria-hidden': 'true' }, h('img', { src: png, alt: '' }))
-      : h('div', { class: 'fbox other', style, 'aria-hidden': 'true' }, h('span', { class: 'in', text: 'חותם אחר' }));
+      : h('div', { class: 'fbox other', style, 'aria-hidden': 'true' }, h('span', { class: 'in', text: t("חותם אחר") }));
   }
-  const box = h('div', { class: 'fbox mine' + (f.free ? ' free' : ''), role: 'button', tabindex: 0, style, 'aria-label': FLAG[f.type] + (f.required ? '' : ' (רשות)') });
+  const box = h('div', { class: 'fbox mine' + (f.free ? ' free' : ''), role: 'button', tabindex: 0, style, 'aria-label': FLAG[f.type] + (f.required ? '' : t(" (רשות)")) });
   box.addEventListener('click', (e) => { if (!e.target.closest('.rm')) onField(f); });
   box.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onField(f); } });
   state.boxes[f.id] = box;
@@ -216,10 +227,10 @@ function paintBox(f) {
   clear(box);
   const v = state.values[f.id];
   box.classList.toggle('filled', isFilled(f));
-  box.append(h('span', { class: 'flag', text: FLAG[f.type] + (f.required ? '' : ' · רשות') }));
-  if (v && v.png) box.append(h('img', { src: v.png, alt: v.text || 'חתימה' }));
+  box.append(h('span', { class: 'flag', text: FLAG[f.type] + (f.required ? '' : t(" · רשות")) }));
+  if (v && v.png) box.append(h('img', { src: v.png, alt: v.text || t("חתימה") }));
   else box.append(h('span', { class: 'in', text: EMPTY[f.type] }));
-  if (f.free) box.append(h('button', { class: 'rm', type: 'button', 'aria-label': 'הסרת החתימה', text: '×', onclick: () => removeNewField(f) }));
+  if (f.free) box.append(h('button', { class: 'rm', type: 'button', 'aria-label': t("הסרת החתימה"), text: '×', onclick: () => removeNewField(f) }));
 }
 
 function setText(f, text) {
@@ -236,7 +247,7 @@ function setSignature(f, canvas) {
 
 async function onField(f, fresh = false) {
   if (f.type === 'signature') {
-    if (!isFilled(f) && state.adopted && !fresh) { setSignature(f, state.adopted); toast('החתימה שלך נוספה. לחיצה נוספת תאפשר לחתום מחדש.'); }
+    if (!isFilled(f) && state.adopted && !fresh) { setSignature(f, state.adopted); toast(t("החתימה שלך נוספה. לחיצה נוספת תאפשר לחתום מחדש.")); }
     else {
       const c = await openInPlace({ pdf: state.pdf, field: f, page: state.d.envelope.pages[f.page], name: state.d.signer.name });
       if (c) {
@@ -245,7 +256,7 @@ async function onField(f, fresh = false) {
         state.values[f.id] = { png: scalePng(c, s.w, s.h), text: '' };
         paintBox(f);
         const others = myFields().filter((x) => x.type === 'signature' && x.id !== f.id && !isFilled(x));
-        if (others.length) toast(`יש עוד ${others.length} מקומות לחתימה. לחיצה עליהם תוסיף את אותה חתימה.`);
+        if (others.length) toast(t("יש עוד {0} מקומות לחתימה. לחיצה עליהם תוסיף את אותה חתימה.", others.length));
       }
     }
   } else if (f.type === 'checkbox') {
@@ -253,18 +264,22 @@ async function onField(f, fresh = false) {
     state.values[f.id] = isFilled(f) ? null : { png: checkPng(s.w, s.h), text: 'V' };
     paintBox(f);
   } else if (f.type === 'date') {
-    const v = await promptModal({ title: 'תאריך', label: 'התאריך שיופיע במסמך', value: (state.values[f.id] && state.values[f.id].text) || state.d.serverDate, maxlength: 20, validate: (x) => (x ? '' : 'צריך למלא תאריך') });
+    const v = await promptModal({ title: t("תאריך"), label: t("התאריך שיופיע במסמך"), value: (state.values[f.id] && state.values[f.id].text) || state.d.serverDate, maxlength: 20, validate: (x) => (x ? '' : t("צריך למלא תאריך")) });
     if (v != null) setText(f, v);
   } else {
     const cur = state.values[f.id] && state.values[f.id].text;
     const cfg = {
-      name: { title: 'שם מלא', label: 'השם כפי שיופיע במסמך', value: cur || state.d.signer.name, maxlength: 80 },
-      idnum: { title: 'מספר תעודת זהות', label: '9 ספרות, כולל ספרת ביקורת', value: cur || '', inputmode: 'numeric', maxlength: 9,
-        validate: (x) => (isValidIsraeliId(x) ? '' : 'מספר תעודת הזהות לא תקין. בדקו את הספרות.') },
-      text: { title: f.label || 'מילוי שדה', label: f.label || 'הטקסט שיופיע במסמך', value: cur || '', maxlength: 200 },
+      name: { title: t("שם מלא"), label: t("השם כפי שיופיע במסמך"), value: cur || state.d.signer.name, maxlength: 80 },
+      // Israeli ID numbers are checked by their check digit; other ID numbers (a Chilean RUT, a passport) by form only.
+      idnum: israeliId()
+        ? { title: t("מספר תעודת זהות"), label: t("9 ספרות, כולל ספרת ביקורת"), value: cur || '', inputmode: 'numeric', maxlength: 9,
+          validate: (x) => (isValidIsraeliId(x) ? '' : t("מספר תעודת הזהות לא תקין. בדקו את הספרות.")) }
+        : { title: t("מספר תעודת זהות"), label: t("מספר זהות או דרכון"), value: cur || '', maxlength: 20,
+          validate: (x) => (/^[0-9A-Za-z][0-9A-Za-z.\- ]{3,19}$/.test(x.trim()) ? '' : t("צריך למלא מספר זהות תקין")) },
+      text: { title: f.label || t("מילוי שדה"), label: f.label || t("הטקסט שיופיע במסמך"), value: cur || '', maxlength: 200 },
     }[f.type];
-    const v = await promptModal({ ...cfg, validate: cfg.validate || ((x) => (x || !f.required ? '' : 'צריך למלא את השדה')) });
-    if (v != null) setText(f, f.type === 'idnum' ? v.padStart(9, '0') : v);
+    const v = await promptModal({ ...cfg, validate: cfg.validate || ((x) => (x || !f.required ? '' : t("צריך למלא את השדה"))) });
+    if (v != null) setText(f, f.type === 'idnum' && israeliId() ? v.padStart(9, '0') : v.trim());
   }
   updateBar();
 }
@@ -273,14 +288,14 @@ function updateBar() {
   if (!state.ui) return;
   const req = required();
   const done = req.filter(isFilled).length;
-  clear(state.ui.counter).append(h('b', { text: String(done) }), ` מתוך ${req.length}`);
+  clear(state.ui.counter).append(h('b', { text: String(done) }), t(" מתוך {0}", req.length));
   state.ui.fill.style.width = (req.length ? (done / req.length) * 100 : 100) + '%';
   const free = state.d.signer.free;
   const all = done === req.length && (!free || state.newFields.some(isFilled));
-  state.ui.mainBtn.textContent = all ? 'סיום ושליחה' : free && done === req.length ? 'הוספת חתימה' : 'לשדה הבא';
+  state.ui.mainBtn.textContent = all ? t("סיום ושליחה") : free && done === req.length ? t("הוספת חתימה") : t("לשדה הבא");
   state.ui.mainBtn.dataset.mode = all ? 'finish' : free && done === req.length ? 'add' : 'next';
   state.ui.addBtn.hidden = !(free && all);
-  if (free && !req.length) clear(state.ui.counter).append(h('b', { text: '0' }), ' חתימות');
+  if (free && !req.length) clear(state.ui.counter).append(h('b', { text: '0' }), t(" חתימות"));
   const next = req.slice().sort(order).find((f) => !isFilled(f));
   for (const [id, box] of Object.entries(state.boxes)) box.classList.toggle('active', !!next && next.id === id);
 }
@@ -303,28 +318,28 @@ async function finish() {
   const consent = h('input', { type: 'checkbox' });
   const err = h('p', { class: 'error-text', role: 'alert' });
   const ok = await modal({
-    title: 'שליחת החתימה',
+    title: t("שליחת החתימה"),
     body: [
-      h('p', { text: state.d.signer.free ? `הוספת ${state.newFields.filter(isFilled).length} חתימות למסמך "${state.d.envelope.title}".` : `מילאת את כל השדות במסמך "${state.d.envelope.title}".` }),
-      h('label', { class: 'check' }, consent, h('span', { text: 'קראתי את המסמך ואני מסכים/ה לחתום עליו באופן אלקטרוני.' })),
+      h('p', { text: state.d.signer.free ? t("הוספת {0} חתימות למסמך \"{1}\".", state.newFields.filter(isFilled).length, state.d.envelope.title) : t("מילאת את כל השדות במסמך \"{0}\".", state.d.envelope.title) }),
+      h('label', { class: 'check' }, consent, h('span', { text: t("קראתי את המסמך ואני מסכים/ה לחתום עליו באופן אלקטרוני.") })),
       err,
     ],
     actions: [
-      { label: 'שליחת החתימה', submit: true, value: () => (consent.checked ? true : (err.textContent = 'כדי לשלוח צריך לסמן את האישור.', undefined)) },
-      { label: 'חזרה למסמך', kind: 'secondary', result: false },
+      { label: t("שליחת החתימה"), submit: true, value: () => (consent.checked ? true : (err.textContent = t("כדי לשלוח צריך לסמן את האישור."), undefined)) },
+      { label: t("חזרה למסמך"), kind: 'secondary', result: false },
     ],
   });
   if (!ok) return;
   let sub = sessionStorage.getItem(subKey);
   if (!sub) { sub = crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random(); try { sessionStorage.setItem(subKey, sub); } catch {} }
   const values = myFields().filter(isFilled).map((f) => ({ fieldId: f.id, png: state.values[f.id].png, text: state.values[f.id].text || '' }));
-  show(h('div', { class: 's-wrap' }, brand(), spinner('שולח את החתימה…')));
+  show(h('div', { class: 's-wrap' }, brand(), spinner(t("שולח את החתימה…"))));
   try {
     const newFields = state.newFields.filter(isFilled).map(({ id, page, x, y, w, h: hh }) => ({ tempId: id, type: 'signature', page, x, y, w, h: hh }));
     const r = await api('signer.submit', { token, submissionId: sub, consent: true, values, newFields, client: state.client });
     showDone(r.status);
   } catch (e) {
-    if (e.code === 'ALREADY_SIGNED') return message('ok', 'כבר חתמת על המסמך', errorText(e.code));
+    if (e.code === 'ALREADY_SIGNED') return message('ok', t("כבר חתמת על המסמך"), errorText(e.code));
     if (['CANCELLED', 'DECLINED', 'ALREADY_DONE', 'NOT_FOUND'].includes(e.code)) return showError(e);
     toast(errorText(e.code), 'error');
     showDoc();
@@ -332,29 +347,29 @@ async function finish() {
 }
 
 function showDone(status) {
-  const who = bizName() || 'השולח';
+  const who = bizName() || t("השולח");
   const text = status === 'completing'
-    ? 'כל הצדדים חתמו. המסמך החתום יוכן בדקות הקרובות, ויהיה אפשר להוריד אותו מהקישור הזה.'
-    : `${who} יקבל/תקבל עדכון. כשכל הצדדים יחתמו, המסמך החתום יהיה זמין להורדה בקישור הזה.`;
-  message('ok', 'החתימה נשלחה', text);
+    ? t("כל הצדדים חתמו. המסמך החתום יוכן בדקות הקרובות, ויהיה אפשר להוריד אותו מהקישור הזה.")
+    : t("{0} יקבל/תקבל עדכון. כשכל הצדדים יחתמו, המסמך החתום יהיה זמין להורדה בקישור הזה.", who);
+  message('ok', t("החתימה נשלחה"), text);
 }
 
 function showSigned() {
   const final = state.d.final;
   const extra = final
-    ? [h('button', { class: 'btn big', onclick: () => downloadBytes(state.pdfBytes, state.d.envelope.title + ' - חתום.pdf') }, icon('download'), 'הורדת המסמך החתום')]
+    ? [h('button', { class: 'btn big', onclick: () => downloadBytes(state.pdfBytes, state.d.envelope.title + t(" - חתום.pdf")) }, icon('download'), t("הורדת המסמך החתום"))]
     : [];
-  message('ok', final ? 'המסמך נחתם על ידי כל הצדדים' : 'כבר חתמת על המסמך',
-    final ? 'אפשר להוריד עותק של המסמך החתום.' : 'כשכל הצדדים יחתמו, המסמך החתום יהיה זמין להורדה בקישור הזה.', extra);
+  message('ok', final ? t("המסמך נחתם על ידי כל הצדדים") : t("כבר חתמת על המסמך"),
+    final ? t("אפשר להוריד עותק של המסמך החתום.") : t("כשכל הצדדים יחתמו, המסמך החתום יהיה זמין להורדה בקישור הזה."), extra);
 }
 
 async function decline() {
-  const reason = await promptModal({ title: 'סירוב לחתום', label: 'מה הסיבה? (לא חובה, תישלח לשולח)', multiline: true, maxlength: 500, okLabel: 'שליחת הסירוב' });
+  const reason = await promptModal({ title: t("סירוב לחתום"), label: t("מה הסיבה? (לא חובה, תישלח לשולח)"), multiline: true, maxlength: 500, okLabel: t("שליחת הסירוב") });
   if (reason == null) return;
-  show(h('div', { class: 's-wrap' }, brand(), spinner('שולח…')));
+  show(h('div', { class: 's-wrap' }, brand(), spinner(t("שולח…"))));
   try {
     await api('signer.decline', { token, reason });
-    message('info', 'הסירוב נשלח', `${bizName() || 'השולח'} יקבל/תקבל הודעה. אם זו טעות, אפשר לפנות אליו/ה ישירות.`);
+    message('info', t("הסירוב נשלח"), t("{0} יקבל/תקבל הודעה. אם זו טעות, אפשר לפנות אליו/ה ישירות.", bizName() || t("השולח")));
   } catch (e) { showError(e); }
 }
 

@@ -1,3 +1,4 @@
+import { t } from './i18n.js?v=bf5b4f53';
 // Small DOM helpers. Server values are always set as text, never as HTML.
 export const $ = (sel, root = document) => root.querySelector(sel);
 export const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
@@ -32,7 +33,7 @@ export function initials(name) {
 // Round avatar with initials; status 'signed' or 'declined' adds a small badge.
 export function avatar(name, color, { small = false, status, label } = {}) {
   const a = h('span', { class: 'avatar' + (small ? ' sm' : ''), 'aria-hidden': 'true', text: label || initials(name) });
-  a.style.setProperty('--c', color || '#0f62ae');
+  a.style.setProperty('--c', color || '#0072b5');
   if (status === 'signed' || status === 'declined') {
     const NS = 'http://www.w3.org/2000/svg';
     const svg = document.createElementNS(NS, 'svg');
@@ -49,13 +50,13 @@ export function clear(el) { while (el.firstChild) el.firstChild.remove(); return
 
 let toastTimer;
 export function toast(msg, kind = 'info') {
-  let t = document.getElementById('toast');
-  if (!t) { t = h('div', { id: 'toast', role: 'status', 'aria-live': 'polite' }); document.body.append(t); }
-  t.textContent = msg;
-  t.dataset.kind = kind;
-  t.classList.add('show');
+  let el = document.getElementById('toast');
+  if (!el) { el = h('div', { id: 'toast', role: 'status', 'aria-live': 'polite' }); document.body.append(el); }
+  el.textContent = msg;
+  el.dataset.kind = kind;
+  el.classList.add('show');
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => t.classList.remove('show'), kind === 'error' ? 6000 : 3000);
+  toastTimer = setTimeout(() => el.classList.remove('show'), kind === 'error' ? 6000 : 3000);
 }
 
 export function bytesToB64(u8) {
@@ -106,13 +107,13 @@ export async function fetchIp() {
   if (['localhost', '127.0.0.1'].includes(location.hostname)) return '';
   try {
     const ctl = new AbortController();
-    const t = setTimeout(() => ctl.abort(), 2500);
+    const timer = setTimeout(() => ctl.abort(), 2500);
     const r = await fetch('https://api.ipify.org?format=json', { signal: ctl.signal });
-    clearTimeout(t);
+    clearTimeout(timer);
     return (await r.json()).ip || '';
   } catch { return ''; }
 }
 
-export function spinner(label = 'טוען…') {
+export function spinner(label = t("טוען…")) {
   return h('div', { class: 'loading', role: 'status' }, h('span', { class: 'spin', 'aria-hidden': 'true' }), h('span', { text: label }));
 }

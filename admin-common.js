@@ -1,16 +1,17 @@
+import { t } from './i18n.js?v=bf5b4f53';
 // Shared pieces of the admin app: navigation, error handling, status labels.
-import { session } from './api.js?v=e24cfb50';
-import { h, toast } from './util.js?v=e24cfb50';
-import { errorText } from './format.js?v=e24cfb50';
+import { session } from './api.js?v=bf5b4f53';
+import { h, toast } from './util.js?v=bf5b4f53';
+import { errorText } from './format.js?v=bf5b4f53';
 
 export const STATUS = {
-  pending: ['ממתין לחתימות', 'warn'], completing: ['מכין את הקובץ החתום', ''], completed: ['נחתם', 'ok'],
-  declined: ['סורב', 'bad'], cancelled: ['בוטל', 'mute'], failed: ['תקלה בהכנת הקובץ', 'bad'],
+  pending: [t("ממתין לחתימות"), 'warn'], completing: [t("מכין את הקובץ החתום"), ''], completed: [t("נחתם"), 'ok'],
+  declined: [t("סורב"), 'bad'], cancelled: [t("בוטל"), 'mute'], failed: [t("תקלה בהכנת הקובץ"), 'bad'],
 };
-export const SIGNER_STATUS = { waiting: ['ממתין/ה לסוף הסבב', 'mute'], pending: ['טרם פתח/ה', 'mute'], opened: ['פתח/ה, טרם חתם/ה', 'warn'], signed: ['חתם/ה', 'ok'], declined: ['סירב/ה', 'bad'] };
+export const SIGNER_STATUS = { waiting: [t("ממתין/ה לסוף הסבב"), 'mute'], pending: [t("טרם פתח/ה"), 'mute'], opened: [t("פתח/ה, טרם חתם/ה"), 'warn'], signed: [t("חתם/ה"), 'ok'], declined: [t("סירב/ה"), 'bad'] };
 export const SIGNER_COLORS = ['#2563eb', '#db2777', '#059669', '#d97706', '#7c3aed', '#0891b2', '#dc2626', '#4d7c0f', '#9333ea', '#0f766e', '#c2410c', '#be185d', '#1d4ed8', '#15803d', '#a16207', '#6d28d9'];
-export const FIELD_LABEL = { signature: 'חתימה', name: 'שם מלא', date: 'תאריך', idnum: 'ת״ז', text: 'טקסט', checkbox: 'סימון V' };
-export const REMINDER_OPTIONS = [[0, 'בלי תזכורות'], [1, 'כל יום'], [2, 'כל יומיים'], [3, 'כל 3 ימים'], [7, 'פעם בשבוע']];
+export const FIELD_LABEL = { signature: t("חתימה"), name: t("שם מלא"), date: t("תאריך"), idnum: t("ת״ז"), text: t("טקסט"), checkbox: t("סימון V") };
+export const REMINDER_OPTIONS = [[0, t("בלי תזכורות")], [1, t("כל יום")], [2, t("כל יומיים")], [3, t("כל 3 ימים")], [7, t("פעם בשבוע")]];
 
 export function pill(map, status) {
   const [label, kind] = map[status] || [status, ''];
@@ -20,7 +21,7 @@ export function pill(map, status) {
 // The logged-in user, loaded once per page load.
 export const me = { user: null };
 export const isAdmin = () => !!me.user && me.user.role === 'admin';
-export const LEVELS = [['view', 'צפייה'], ['edit', 'עריכה'], ['full', 'שליטה מלאה']];
+export const LEVELS = [['view', t("צפייה")], ['edit', t("עריכה")], ['full', t("שליטה מלאה")]];
 export const LEVEL_NAME = Object.fromEntries(LEVELS);
 export const can = (access, need) => ['view', 'edit', 'full'].indexOf(access) >= ['view', 'edit', 'full'].indexOf(need);
 

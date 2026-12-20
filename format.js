@@ -1,3 +1,4 @@
+import { t, lang } from './i18n.js?v=bf5b4f53';
 // Pure helpers (no DOM) shared by the admin and signer pages.
 
 export function formatIlPhone(raw) {
@@ -31,23 +32,24 @@ const DT = new Intl.DateTimeFormat('en-GB', {
 export function fmtDateTime(ms) {
   if (!ms) return '';
   const p = Object.fromEntries(DT.formatToParts(new Date(ms)).map((x) => [x.type, x.value]));
-  return `${p.day}/${p.month}/${p.year} ${p.hour}:${p.minute}`;
+  const sep = lang === 'es' ? '-' : '/'; // Chile writes dates as 20-12-2026
+  return `${p.day}${sep}${p.month}${sep}${p.year} ${p.hour}:${p.minute}`;
 }
 
 const ERRORS = {
-  BAD_REQUEST: 'חלק מהפרטים חסרים או לא תקינים.',
-  UNAUTHORIZED: 'המייל, הסיסמה או הקוד שגויים, או שההתחברות פגה.',
-  FORBIDDEN: 'אין לך הרשאה לפעולה הזו.',
-  LOCKED_OUT: 'היו יותר מדי ניסיונות כניסה שגויים. נסו שוב בעוד 15 דקות.',
-  NOT_FOUND: 'ייתכן שהקישור הועתק חלקית, או שהבקשה נמחקה על ידי השולח.',
-  CANCELLED: 'בקשת החתימה בוטלה על ידי השולח.',
-  DECLINED: 'הבקשה נעצרה כי אחד הצדדים סירב לחתום.',
-  ALREADY_SIGNED: 'כבר חתמת על המסמך הזה.',
-  ALREADY_DONE: 'הבקשה כבר הסתיימה.',
-  TOO_LARGE: 'הקובץ גדול מדי (עד 15MB).',
-  QUOTA: 'הגעתם למכסת המיילים היומית של Gmail. אפשר לשלוח את הקישור בוואטסאפ או להעתיק אותו.',
-  NOT_SETUP: 'המערכת עדיין לא הוגדרה בצד השרת.',
-  SERVER: 'אירעה תקלה בשרת. נסו שוב בעוד רגע.',
-  NETWORK: 'אין חיבור לשרת. בדקו את החיבור לאינטרנט ונסו שוב.',
+  BAD_REQUEST: t("חלק מהפרטים חסרים או לא תקינים."),
+  UNAUTHORIZED: t("המייל, הסיסמה או הקוד שגויים, או שההתחברות פגה."),
+  FORBIDDEN: t("אין לך הרשאה לפעולה הזו."),
+  LOCKED_OUT: t("היו יותר מדי ניסיונות כניסה שגויים. נסו שוב בעוד 15 דקות."),
+  NOT_FOUND: t("ייתכן שהקישור הועתק חלקית, או שהבקשה נמחקה על ידי השולח."),
+  CANCELLED: t("בקשת החתימה בוטלה על ידי השולח."),
+  DECLINED: t("הבקשה נעצרה כי אחד הצדדים סירב לחתום."),
+  ALREADY_SIGNED: t("כבר חתמת על המסמך הזה."),
+  ALREADY_DONE: t("הבקשה כבר הסתיימה."),
+  TOO_LARGE: t("הקובץ גדול מדי (עד 15MB)."),
+  QUOTA: t("הגעתם למכסת המיילים היומית של Gmail. אפשר לשלוח את הקישור בוואטסאפ או להעתיק אותו."),
+  NOT_SETUP: t("המערכת עדיין לא הוגדרה בצד השרת."),
+  SERVER: t("אירעה תקלה בשרת. נסו שוב בעוד רגע."),
+  NETWORK: t("אין חיבור לשרת. בדקו את החיבור לאינטרנט ונסו שוב."),
 };
-export function errorText(code) { return ERRORS[code] || 'משהו השתבש. נסו שוב.'; }
+export function errorText(code) { return ERRORS[code] || t("משהו השתבש. נסו שוב."); }

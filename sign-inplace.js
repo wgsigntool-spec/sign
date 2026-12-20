@@ -1,7 +1,8 @@
+import { t } from './i18n.js?v=bf5b4f53';
 // Signing in place: the page around the field is the background, and the signer draws (or types) inside the field itself.
 // Resolves to a canvas shaped like the field holding exactly what the signer saw, or null if cancelled.
-import { h } from './util.js?v=e24cfb50';
-import { INK } from './render-values.js?v=e24cfb50';
+import { h } from './util.js?v=bf5b4f53';
+import { INK } from './render-values.js?v=bf5b4f53';
 
 function cropOf(f) {
   const mx = Math.max(f.w * 0.12, 0.03), my = Math.max(f.h * 1.2, 0.04);
@@ -24,37 +25,37 @@ function drawTyped(canvas, text) {
   ctx.fillText(text, canvas.width / 2, canvas.height * 0.54);
 }
 
-export function openInPlace({ pdf, field, page, name = '', title = 'חתימה במקום המסומן' }) {
+export function openInPlace({ pdf, field, page, name = '', title = t("חתימה במקום המסומן") }) {
   return new Promise((resolve) => {
     const crop = cropOf(field);
     let mode = 'draw';
     let pad = null;
     let lastW = 0;
     const bg = h('canvas', { class: 'bg', 'aria-hidden': 'true' });
-    const ink = h('canvas', { class: 'ink', 'aria-label': 'משטח החתימה בתוך המשבצת' });
-    const hint = h('span', { class: 'hint', text: 'חתמו כאן' });
+    const ink = h('canvas', { class: 'ink', 'aria-label': t("משטח החתימה בתוך המשבצת") });
+    const hint = h('span', { class: 'hint', text: t("חתמו כאן") });
     const slot = h('div', { class: 'slot' }, ink, hint);
     Object.assign(slot.style, {
       left: ((field.x - crop.x) / crop.w) * 100 + '%', top: ((field.y - crop.y) / crop.h) * 100 + '%',
       width: (field.w / crop.w) * 100 + '%', height: (field.h / crop.h) * 100 + '%',
     });
     const stage = h('div', { class: 'stage' }, bg, slot);
-    const typedInput = h('input', { class: 'input', type: 'text', maxlength: 60, 'aria-label': 'השם לחתימה' });
+    const typedInput = h('input', { class: 'input', type: 'text', maxlength: 60, 'aria-label': t("השם לחתימה") });
     typedInput.value = name;
-    const typed = h('label', { class: 'field typed-row', hidden: true }, h('span', { text: 'הקלידו את שמכם' }), typedInput);
+    const typed = h('label', { class: 'field typed-row', hidden: true }, h('span', { text: t("הקלידו את שמכם") }), typedInput);
     const area = h('div', { class: 'area' }, stage, typed);
 
-    const tabDraw = h('button', { type: 'button', role: 'tab', 'aria-selected': 'true', text: 'ציור' });
-    const tabType = h('button', { type: 'button', role: 'tab', 'aria-selected': 'false', text: 'הקלדה' });
-    const clearBtn = h('button', { class: 'btn secondary', type: 'button', text: 'ניקוי' });
-    const okBtn = h('button', { class: 'btn primary-act', type: 'button', text: 'אישור החתימה' });
-    const cancelBtn = h('button', { class: 'btn ghost', type: 'button', text: 'ביטול' });
+    const tabDraw = h('button', { type: 'button', role: 'tab', 'aria-selected': 'true', text: t("ציור") });
+    const tabType = h('button', { type: 'button', role: 'tab', 'aria-selected': 'false', text: t("הקלדה") });
+    const clearBtn = h('button', { class: 'btn secondary', type: 'button', text: t("ניקוי") });
+    const okBtn = h('button', { class: 'btn primary-act', type: 'button', text: t("אישור החתימה") });
+    const cancelBtn = h('button', { class: 'btn ghost', type: 'button', text: t("ביטול") });
 
     const dlg = h('dialog', { class: 'modal pad-dialog', 'aria-label': title },
       h('div', { class: 'pad inplace' },
         h('header', {}, h('strong', { text: title }), h('span', { class: 'spacer' }), h('div', { class: 'tabs', role: 'tablist' }, tabDraw, tabType)),
         area,
-        h('p', { class: 'rotate-tip', text: 'טיפ: סיבוב הטלפון לרוחב מגדיל את המשבצת.' }),
+        h('p', { class: 'rotate-tip', text: t("טיפ: סיבוב הטלפון לרוחב מגדיל את המשבצת.") }),
         h('footer', {}, okBtn, clearBtn, cancelBtn)));
 
     const setMode = (m) => {
@@ -75,7 +76,7 @@ export function openInPlace({ pdf, field, page, name = '', title = 'חתימה �
     dlg.addEventListener('cancel', (e) => { e.preventDefault(); close(null); });
     cancelBtn.onclick = () => close(null);
     okBtn.onclick = () => {
-      if (mode === 'draw' && pad.isEmpty()) { hint.textContent = 'צריך לחתום בתוך המשבצת'; hint.hidden = false; return; }
+      if (mode === 'draw' && pad.isEmpty()) { hint.textContent = t("צריך לחתום בתוך המשבצת"); hint.hidden = false; return; }
       if (mode === 'type' && !typedInput.value.trim()) { typedInput.focus(); return; }
       const out = document.createElement('canvas');
       out.width = ink.width; out.height = ink.height;
