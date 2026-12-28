@@ -1,16 +1,16 @@
-import { t, tIn, lang as uiLang, langInfo, personLangSelect } from './i18n.js?v=12e276f1';
+import { t, tIn, lang as uiLang, langInfo, personLangSelect } from './i18n.js?v=fa046c71';
 // One envelope: who signed, links to share, reminders, downloads and history.
-import { api } from './api.js?v=12e276f1';
-import { h, clear, spinner, toast, copyText, downloadBytes, b64ToBytes, avatar } from './util.js?v=12e276f1';
-import { fmtDateTime, whatsappLink, errorText } from './format.js?v=12e276f1';
-import { icon } from './icons.js?v=12e276f1';
-import { confirmModal, promptModal, modal } from './modal.js?v=12e276f1';
-import { contactNameField } from './admin-contactfield.js?v=12e276f1';
-import { labelFields } from './admin-labels.js?v=12e276f1';
-import { shareEditor } from './admin-share.js?v=12e276f1';
-import { normName } from './admin-detect.js?v=12e276f1';
-import { APP_URL } from './config.js?v=12e276f1';
-import { STATUS, SIGNER_STATUS, pill, onError, go, onLeave, reminderSelect, can, me, LEVEL_NAME } from './admin-common.js?v=12e276f1';
+import { api } from './api.js?v=fa046c71';
+import { h, clear, spinner, toast, copyText, downloadBytes, b64ToBytes, avatar } from './util.js?v=fa046c71';
+import { fmtDateTime, whatsappLink, errorText } from './format.js?v=fa046c71';
+import { icon } from './icons.js?v=fa046c71';
+import { confirmModal, promptModal, modal } from './modal.js?v=fa046c71';
+import { contactNameField } from './admin-contactfield.js?v=fa046c71';
+import { labelFields } from './admin-labels.js?v=fa046c71';
+import { shareEditor } from './admin-share.js?v=fa046c71';
+import { normName } from './admin-detect.js?v=fa046c71';
+import { APP_URL } from './config.js?v=fa046c71';
+import { STATUS, SIGNER_STATUS, pill, onError, go, onLeave, reminderSelect, can, me, LEVEL_NAME } from './admin-common.js?v=fa046c71';
 
 const EVENT = {
   created: t("הבקשה נוצרה"), emailed: t("נשלח מייל אל"), opened: t("נפתח על ידי"), signed: t("חתם/ה:"), declined: t("סירב/ה:"), all_signed: t("כל הצדדים חתמו"),

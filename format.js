@@ -1,4 +1,4 @@
-import { t, lang } from './i18n.js?v=12e276f1';
+import { t, lang } from './i18n.js?v=fa046c71';
 // Pure helpers (no DOM) shared by the admin and signer pages.
 
 export function formatIlPhone(raw) {

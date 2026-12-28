@@ -580,4 +580,5 @@ export const STRINGS = [
   ["טיפ: סיבוב הטלפון לרוחב מגדיל את המשבצת.","Tip: turning the phone sideways makes the box bigger.","Consejo: si gira el celular en horizontal, el recuadro se agranda."],
   ["צריך לחתום בתוך המשבצת","Please sign inside the box","Debe firmar dentro del recuadro"],
   ["טוען…","Loading…","Cargando…"],
+  ["חתימה דיגיטלית","Digital Signature","Firma digital"],
 ];

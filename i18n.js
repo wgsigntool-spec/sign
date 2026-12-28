@@ -1,6 +1,6 @@
 // Interface language. Hebrew is the source language: every UI string is written in Hebrew
 // and t() looks it up in the English or Spanish (Chile) dictionary, falling back to Hebrew.
-import { STRINGS } from './i18n-strings.js?v=12e276f1';
+import { STRINGS } from './i18n-strings.js?v=fa046c71';
 
 export const LANGS = [
   { code: 'he', name: 'עברית', dir: 'rtl', locale: 'he-IL' },

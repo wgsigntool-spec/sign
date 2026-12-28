@@ -1,8 +1,8 @@
-import { t } from './i18n.js?v=12e276f1';
+import { t } from './i18n.js?v=fa046c71';
 // Who else can see a request: users with view / edit / full. Used when creating a request and on the request screen.
-import { h, clear, avatar } from './util.js?v=12e276f1';
-import { icon } from './icons.js?v=12e276f1';
-import { LEVELS, LEVEL_NAME } from './admin-common.js?v=12e276f1';
+import { h, clear, avatar } from './util.js?v=fa046c71';
+import { icon } from './icons.js?v=fa046c71';
+import { LEVELS, LEVEL_NAME } from './admin-common.js?v=fa046c71';
 
 export const LEVEL_HELP = { view: t("רואה את המצב ומוריד/ה קבצים"), edit: t("גם תזכורות, נמענים, נושא והחלפת חותמים"), full: t("גם ביטול, מחיקה ושיתוף") };
 

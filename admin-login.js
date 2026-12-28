@@ -1,10 +1,10 @@
-import { t, setLang, langSelect } from './i18n.js?v=12e276f1';
+import { t, setLang, langSelect } from './i18n.js?v=fa046c71';
 // Sign-in with email and password, first-time setup with the setup code, "forgot password",
 // and the page an invite or reset link opens (#/invite/<token>) to choose a password.
-import { api, session } from './api.js?v=12e276f1';
-import { h, clear, spinner } from './util.js?v=12e276f1';
-import { errorText } from './format.js?v=12e276f1';
-import { icon } from './icons.js?v=12e276f1';
+import { api, session } from './api.js?v=fa046c71';
+import { h, clear, spinner } from './util.js?v=fa046c71';
+import { errorText } from './format.js?v=fa046c71';
+import { icon } from './icons.js?v=fa046c71';
 
 const EMAIL_KEY = 'esign.email';
 const lastEmail = () => { try { return localStorage.getItem(EMAIL_KEY) || ''; } catch { return ''; } };
@@ -20,7 +20,7 @@ function authForm(root, { title, intro, fields, button, submit, footer }) {
     btn.disabled = true;
     try { await submit(); } catch (x) { err.textContent = msg(x); btn.disabled = false; }
   } },
-  h('div', { class: 'auth-top' }, h('img', { class: 'logo', src: 'ide-logo.png', alt: 'IDE Technologies' }), langSelect((c) => setLang(c, { pending: true }))),
+  h('div', { class: 'auth-top' }, h('div', { class: 'brand' }, h('img', { class: 'logo', src: 'ide-logo.png', alt: 'IDE Technologies' }), h('span', { class: 'prod', text: t('חתימה דיגיטלית') })), langSelect((c) => setLang(c, { pending: true }))),
   h('h1', { text: title }),
   intro ? h('p', { class: 'muted', text: intro }) : null,
   ...fields, err, btn, footer || null);

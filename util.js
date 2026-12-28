@@ -1,4 +1,4 @@
-import { t } from './i18n.js?v=12e276f1';
+import { t } from './i18n.js?v=fa046c71';
 // Small DOM helpers. Server values are always set as text, never as HTML.
 export const $ = (sel, root = document) => root.querySelector(sel);
 export const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));

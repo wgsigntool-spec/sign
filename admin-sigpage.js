@@ -1,4 +1,4 @@
-import { t } from './i18n.js?v=12e276f1';
+import { t } from './i18n.js?v=fa046c71';
 // Appends "signature page(s)" to the PDF for signers who have no fields, and returns matching fields.
 const W = 595.28, H = 841.89, M = 48, HEAD = 120, BLOCK = 132, PER_PAGE = 5, S = 2;
 

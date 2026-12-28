@@ -1,7 +1,7 @@
-import { t } from './i18n.js?v=12e276f1';
+import { t } from './i18n.js?v=fa046c71';
 // Project (top level) and sub-topic of a request: two text fields with suggestions from earlier requests.
 // The sub-topic suggestions follow the chosen project.
-import { h, clear } from './util.js?v=12e276f1';
+import { h, clear } from './util.js?v=fa046c71';
 
 let seq = 0;
 export function labelFields(st, dir) {

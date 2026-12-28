@@ -1,14 +1,14 @@
-import { t, lang, setLang, langSelect } from './i18n.js?v=12e276f1';
+import { t, lang, setLang, langSelect } from './i18n.js?v=fa046c71';
 // Signer page: opened from a personal link (s.html#<token>), works on a phone without any account.
-import { api } from './api.js?v=12e276f1';
-import { h, $, clear, toast, b64ToBytes, downloadBytes, clientInfo, fetchIp, spinner, avatar } from './util.js?v=12e276f1';
-import { errorText } from './format.js?v=12e276f1';
-import { openPdf, layoutPages, renderInto } from './pdfview.js?v=12e276f1';
-import { ensureFonts, textPng, checkPng, fitPng, scalePng } from './render-values.js?v=12e276f1';
-import { promptModal, modal } from './modal.js?v=12e276f1';
-import { openInPlace } from './sign-inplace.js?v=12e276f1';
-import { icon } from './icons.js?v=12e276f1';
-import { isValidIsraeliId } from './format.js?v=12e276f1';
+import { api } from './api.js?v=fa046c71';
+import { h, $, clear, toast, b64ToBytes, downloadBytes, clientInfo, fetchIp, spinner, avatar } from './util.js?v=fa046c71';
+import { errorText } from './format.js?v=fa046c71';
+import { openPdf, layoutPages, renderInto } from './pdfview.js?v=fa046c71';
+import { ensureFonts, textPng, checkPng, fitPng, scalePng } from './render-values.js?v=fa046c71';
+import { promptModal, modal } from './modal.js?v=fa046c71';
+import { openInPlace } from './sign-inplace.js?v=fa046c71';
+import { icon } from './icons.js?v=fa046c71';
+import { isValidIsraeliId } from './format.js?v=fa046c71';
 
 const root = $('#app');
 const token = decodeURIComponent(location.hash.slice(1)).trim();
@@ -25,7 +25,8 @@ function brand() {
   const b = state.d && state.d.business;
   const own = b && typeof b.logo === 'string' && /^data:image\/(png|jpeg);base64,/.test(b.logo);
   const logo = h('img', { src: own ? b.logo : 'ide-logo.png', alt: own ? '' : 'IDE Technologies' });
-  return h('div', { class: 's-brand' }, logo, b && b.name ? h('b', { text: b.name }) : null, h('span', { class: 'spacer' }), langSelect(pickLang));
+  const label = own ? (b.name ? h('b', { text: b.name }) : null) : h('span', { class: 'prod', text: t('חתימה דיגיטלית') });
+  return h('div', { class: 's-brand' }, logo, label, h('span', { class: 'spacer' }), langSelect(pickLang));
 }
 
 // The signer's language is kept in the link (?l=), so a reload or a shared screen keeps it.
