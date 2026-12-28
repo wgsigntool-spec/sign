@@ -1,14 +1,14 @@
-import { t, lang, setLang, langSelect } from './i18n.js?v=b890d5f6';
+import { t, lang, setLang, langSelect } from './i18n.js?v=12e276f1';
 // Signer page: opened from a personal link (s.html#<token>), works on a phone without any account.
-import { api } from './api.js?v=b890d5f6';
-import { h, $, clear, toast, b64ToBytes, downloadBytes, clientInfo, fetchIp, spinner, avatar } from './util.js?v=b890d5f6';
-import { errorText } from './format.js?v=b890d5f6';
-import { openPdf, layoutPages, renderInto } from './pdfview.js?v=b890d5f6';
-import { ensureFonts, textPng, checkPng, fitPng, scalePng } from './render-values.js?v=b890d5f6';
-import { promptModal, modal } from './modal.js?v=b890d5f6';
-import { openInPlace } from './sign-inplace.js?v=b890d5f6';
-import { icon } from './icons.js?v=b890d5f6';
-import { isValidIsraeliId } from './format.js?v=b890d5f6';
+import { api } from './api.js?v=12e276f1';
+import { h, $, clear, toast, b64ToBytes, downloadBytes, clientInfo, fetchIp, spinner, avatar } from './util.js?v=12e276f1';
+import { errorText } from './format.js?v=12e276f1';
+import { openPdf, layoutPages, renderInto } from './pdfview.js?v=12e276f1';
+import { ensureFonts, textPng, checkPng, fitPng, scalePng } from './render-values.js?v=12e276f1';
+import { promptModal, modal } from './modal.js?v=12e276f1';
+import { openInPlace } from './sign-inplace.js?v=12e276f1';
+import { icon } from './icons.js?v=12e276f1';
+import { isValidIsraeliId } from './format.js?v=12e276f1';
 
 const root = $('#app');
 const token = decodeURIComponent(location.hash.slice(1)).trim();

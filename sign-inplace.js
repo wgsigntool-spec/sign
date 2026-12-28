@@ -1,8 +1,8 @@
-import { t } from './i18n.js?v=b890d5f6';
+import { t } from './i18n.js?v=12e276f1';
 // Signing in place: the page around the field is the background, and the signer draws (or types) inside the field itself.
 // Resolves to a canvas shaped like the field holding exactly what the signer saw, or null if cancelled.
-import { h } from './util.js?v=b890d5f6';
-import { INK } from './render-values.js?v=b890d5f6';
+import { h } from './util.js?v=12e276f1';
+import { INK } from './render-values.js?v=12e276f1';
 
 function cropOf(f) {
   const mx = Math.max(f.w * 0.12, 0.03), my = Math.max(f.h * 1.2, 0.04);

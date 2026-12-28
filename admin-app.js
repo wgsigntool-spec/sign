@@ -1,17 +1,17 @@
-import { t, lang, setLang, langSelect, pendingLang } from './i18n.js?v=b890d5f6';
+import { t, lang, setLang, langSelect, pendingLang } from './i18n.js?v=12e276f1';
 // IDE-Sign admin single-page app: hash routes #/, #/new, #/env/<id>, #/env/<id>/add, #/contacts, #/users, #/settings, #/invite/<token>.
-import { api, session } from './api.js?v=b890d5f6';
-import { h, clear, $ } from './util.js?v=b890d5f6';
-import { icon } from './icons.js?v=b890d5f6';
-import { renderLogin, renderInvite } from './admin-login.js?v=b890d5f6';
-import { renderUsers } from './admin-users.js?v=b890d5f6';
-import { renderList } from './admin-list.js?v=b890d5f6';
-import { renderWizard } from './admin-wizard.js?v=b890d5f6';
-import { renderDetail } from './admin-detail.js?v=b890d5f6';
-import { renderAddSigners } from './admin-addsigners.js?v=b890d5f6';
-import { renderSettings } from './admin-settings.js?v=b890d5f6';
-import { renderContacts } from './admin-contacts.js?v=b890d5f6';
-import { go, leave, me, isAdmin, onError } from './admin-common.js?v=b890d5f6';
+import { api, session } from './api.js?v=12e276f1';
+import { h, clear, $ } from './util.js?v=12e276f1';
+import { icon } from './icons.js?v=12e276f1';
+import { renderLogin, renderInvite } from './admin-login.js?v=12e276f1';
+import { renderUsers } from './admin-users.js?v=12e276f1';
+import { renderList } from './admin-list.js?v=12e276f1';
+import { renderWizard } from './admin-wizard.js?v=12e276f1';
+import { renderDetail } from './admin-detail.js?v=12e276f1';
+import { renderAddSigners } from './admin-addsigners.js?v=12e276f1';
+import { renderSettings } from './admin-settings.js?v=12e276f1';
+import { renderContacts } from './admin-contacts.js?v=12e276f1';
+import { go, leave, me, isAdmin, onError } from './admin-common.js?v=12e276f1';
 
 const root = $('#app');
 
